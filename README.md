@@ -1,19 +1,17 @@
-# HAProxy Smart Manager & Monitor 🚀
+# HAProxy Smart Manager v2.0
 
-یک داشبورد سبک، مدرن (Dark Mode) و فارسی برای مدیریت و مانیتورینگ لحظه‌ای **HAProxy** روی سرورهای لینوکس.
+Bilingual (FA/EN) web dashboard for HAProxy management, failover monitoring, and real tunnel speedtesting.
 
-### ✨ امکانات کلیدی
-* **مانیتورینگ زنده منابع:** نمایش مصرف CPU، RAM، سرعت لحظه‌ای دانلود/آپلود و تعداد کل کاربران آنلاین.
-* **مدیریت گرافیکی پورت‌ها (Inbounds):** افزودن و حذف پورت‌های ورودی با انتخاب الگوریتم توزیع بار (`Failover`، `RoundRobin`، `LeastConn`).
-* **مدیریت مسیرهای مقصد (Backends):** افزودن سرورهای اصلی (`Primary`) و پشتیبان (`Backup`)، تعیین سقف کاربران (`maxconn`) و توقف یا فعال‌سازی آنی هر تانل با یک کلیک.
-* **بهینه‌سازی خودکار کرنل:** فعال‌سازی خودکار **TCP BBR** و افزایش محدودیت فایل‌های باز (`LimitNOFILE=65535`) هنگام نصب.
-* **ایمنی در اعمال تغییرات:** تست خودکار کانفیگ با `haproxy -c` و بکاپ‌گیری قبل از ریلود سرویس.
+## Install (Main Server)
+    bash <(curl -Ls https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/install.sh)
 
----
+## Speedtest Agent (Target Servers)
+    bash <(curl -Ls https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/agent.sh)
 
-### 📥 نصب سریع (تک‌خطی)
+## Update & Uninstall
+    bash <(curl -Ls https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/update.sh)
+    bash <(curl -Ls https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/uninstall.sh)
 
-دستور زیر را در ترمینال سرور (Ubuntu / Debian) اجرا کنید:
-
-```bash
-bash <(curl -Ls [https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/install.sh](https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/install.sh))
+## Links
+- GitHub: https://github.com/hmidnpr/haproxy-panel
+- Telegram: https://t.me/OxygenNetvpnbot

@@ -1,342 +1,78 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>HAProxy Smart Manager</title>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>HAProxy Smart Manager v2</title>
 <style>
-:root{
-  --bg:#08080c;--card:#111117;--card2:#16161f;--border:#252532;
-  --text:#f4f4f6;--muted:#9ca3af;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--sky:#38bdf8;--accent:#6366f1
-}
+:root{--bg:#08080c;--card:#111117;--card2:#16161f;--border:#252532;--text:#f4f4f6;--muted:#9ca3af;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--sky:#38bdf8;--accent:#6366f1}
 *{box-sizing:border-box;font-family:Tahoma,sans-serif}
 body{background:radial-gradient(circle at top right,#16182c 0%,var(--bg) 52%);color:var(--text);margin:0;padding:18px;min-height:100vh}
-.c{max-width:1220px;margin:0 auto}
+.c{max-width:1240px;margin:0 auto}
 .hd{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,rgba(22,22,32,.95),rgba(15,15,22,.95));border:1px solid var(--border);padding:14px 18px;border-radius:16px;margin-bottom:18px;flex-wrap:wrap;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
-.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
-.dot.off{background:var(--red);box-shadow:0 0 10px var(--red)}
-.btn{background:#181824;color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:9px;cursor:pointer;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s}
-.btn:hover{border-color:#44445a;background:#222232}
+.brand{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}.dot.off{background:var(--red)}
+.btn{background:#181824;color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:9px;cursor:pointer;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s}.btn:hover{border-color:#44445a;background:#222232}
 .bp{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;font-weight:bold;border:none}
-.bp:hover{opacity:.92}
+.bspeed{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-weight:bold;border:none}
 .bw{border-color:rgba(245,158,11,.45);color:#fcd34d;background:rgba(245,158,11,.08)}
 .bd{border-color:rgba(239,68,68,.4);color:#fca5a5;background:rgba(239,68,68,.08)}
 .bs{border-color:rgba(34,197,94,.4);color:#86efac;background:rgba(34,197,94,.08)}
 .g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:16px}
-.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(310px,1fr));gap:14px}
-.cd,.ib{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:16px;margin-bottom:16px}
-.sc{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:.15s}
-.sc:hover{border-color:#38384d}
-.bar{height:6px;background:#22222e;border-radius:99px;overflow:hidden;margin-top:10px}
-.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--sky));border-radius:99px;transition:width .3s}
-.bg{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:bold}
-.bu{background:rgba(34,197,94,.15);color:var(--green)}
-.bdown{background:rgba(239,68,68,.15);color:var(--red)}
-.bm{background:rgba(245,158,11,.15);color:var(--amber)}
-.pill{background:#1d1d29;border:1px solid #2e2e3f;padding:3px 9px;border-radius:99px;font-size:11px;color:#d4d4d8}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
+.cd,.ib,.chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:16px;margin-bottom:16px}
+.sc{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bar{height:6px;background:#22222e;border-radius:99px;overflow:hidden;margin-top:10px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--sky));border-radius:99px}
+.bg{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:bold}.bu{background:rgba(34,197,94,.15);color:var(--green)}.bdown{background:rgba(239,68,68,.15);color:var(--red)}.bm{background:rgba(245,158,11,.15);color:var(--amber)}
+.pill{background:#1d1d29;border:1px solid #2e2e3f;padding:2px 8px;border-radius:99px;font-size:11px;color:#d4d4d8}
 .ping-ok{color:var(--green)}.ping-mid{color:var(--amber)}.ping-bad{color:var(--red)}
-.chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:14px 16px;margin-bottom:16px}
-.md{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:50;align-items:center;justify-content:center;padding:15px;backdrop-filter:blur(3px)}
-.mc{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:20px;width:100%;max-width:460px;max-height:90vh;overflow-y:auto}
-.fg{margin-bottom:12px}
-.fg label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
-.fg input,.fg select{width:100%;background:#09090d;border:1px solid var(--border);color:var(--text);padding:9px 10px;border-radius:9px;font-size:13px}
-.toast{position:fixed;bottom:20px;left:20px;background:#181825;border:1px solid #35354a;color:#fff;padding:10px 16px;border-radius:10px;font-size:12px;z-index:100;display:none;box-shadow:0 10px 25px rgba(0,0,0,.5)}
-pre.logbox{background:#09090d;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:11px;color:#cbd5e1;direction:ltr;text-align:left;max-height:360px;overflow:auto;white-space:pre-wrap}
-</style>
-</head>
-<body>
-<div class="c">
-  <div class="hd">
-    <div class="brand">
-      <span id="ha-dot" class="dot" title="وضعیت سرویس HAProxy"></span>
-      <strong style="font-size:15px">HAProxy Smart Manager</strong>
-      <span id="srv-meta" class="pill">تانل فعال: 0</span>
-      <span id="up-meta" class="pill">آپتایم: —</span>
-      <a id="gh-link" href="https://github.com/hmidnpr/haproxy-panel" target="_blank" class="btn" style="padding:5px 10px;font-size:11px">GitHub</a>
-      <a id="tg-link" href="https://t.me/OxygenNetvpnbot" target="_blank" class="btn" style="padding:5px 10px;font-size:11px;color:var(--sky)">@OxygenNetvpnbot</a>
-    </div>
-    <div style="display:flex;gap:7px;flex-wrap:wrap">
-      <button class="btn bp" onclick="openInbModal()">+ پورت جدید</button>
-      <button class="btn bw" onclick="restartHAProxy()">ری‌استارت</button>
-      <button class="btn" onclick="openLogs()">لاگ زنده</button>
-      <button class="btn" onclick="testCfg()">تست کانفیگ</button>
-      <button class="btn" onclick="openSet()">تنظیمات</button>
-      <button class="btn" onclick="api('/api/action?act=clear_counters',null,'شمارنده‌ها صفر شد')">صفر کردن خطا</button>
-      <button class="btn bd" onclick="logout()">خروج</button>
-    </div>
-  </div>
-
-  <div class="g4">
-    <div class="cd">
-      <div style="font-size:12px;color:var(--muted)">کل کاربران آنلاین</div>
-      <div id="tu" style="font-size:28px;font-weight:bold;color:var(--green);margin-top:8px">0</div>
-      <div style="font-size:11px;color:var(--muted);margin-top:8px">اتصالات هم‌زمان فعال</div>
-    </div>
-    <div class="cd">
-      <div style="font-size:12px;color:var(--muted)">پردازنده (CPU)</div>
-      <div id="cv" style="font-size:28px;font-weight:bold;margin-top:8px">0%</div>
-      <div class="bar"><i id="cb" style="width:0%"></i></div>
-    </div>
-    <div class="cd">
-      <div style="font-size:12px;color:var(--muted)">حافظه رم (RAM)</div>
-      <div id="rv" style="font-size:28px;font-weight:bold;margin-top:8px">0%</div>
-      <div class="bar"><i id="rb" style="width:0%"></i></div>
-    </div>
-    <div class="cd">
-      <div style="font-size:12px;color:var(--muted)">سرعت شبکه (DL / UL)</div>
-      <div id="ns" style="font-size:20px;font-weight:bold;margin-top:10px;direction:ltr;text-align:right">0 / 0 Mbps</div>
-      <div style="font-size:11px;color:var(--muted);margin-top:8px">بروزرسانی هر ۲ ثانیه</div>
-    </div>
-  </div>
-
-  <div class="chart-wrap">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px">
-      <strong>نمودار زنده ترافیک شبکه (Mbps)</strong>
-      <div style="display:flex;gap:12px">
-        <span style="color:#38bdf8">● دانلود (DL)</span>
-        <span style="color:#a855f7">● آپلود (UL)</span>
-      </div>
-    </div>
-    <svg id="net-svg" viewBox="0 0 600 90" style="width:100%;height:90px;display:block">
-      <polyline id="dl-line" fill="none" stroke="#38bdf8" stroke-width="2" points=""></polyline>
-      <polyline id="ul-line" fill="none" stroke="#a855f7" stroke-width="2" points=""></polyline>
-    </svg>
-  </div>
-
-  <div id="ic"></div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<div class="md" id="m-inb">
-  <div class="mc">
-    <h3 id="inb-title" style="margin-top:0">افزودن پورت ورودی</h3>
-    <input type="hidden" id="in-id">
-    <div class="fg"><label>عنوان</label><input id="in-n" placeholder="ورودی اصلی"></div>
-    <div class="fg"><label>شماره پورت</label><input id="in-p" type="number" placeholder="8443"></div>
-    <div class="fg"><label>سقف کاربران</label><input id="in-m" type="number" value="5000"></div>
-    <div class="fg"><label>الگوریتم</label>
-      <select id="in-b">
-        <option value="first">Failover (بکاپ خودکار)</option>
-        <option value="roundrobin">Load Balance (تقسیم مساوی)</option>
-        <option value="leastconn">LeastConn (خلوت‌ترین)</option>
-      </select>
-    </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end">
-      <button class="btn" onclick="closeM()">لغو</button>
-      <button class="btn bp" onclick="saveInb()">ذخیره</button>
-    </div>
-  </div>
-</div>
-
-<div class="md" id="m-srv">
-  <div class="mc">
-    <h3 id="srv-title" style="margin-top:0">افزودن تانل مقصد</h3>
-    <input type="hidden" id="sv-inb">
-    <input type="hidden" id="sv-name">
-    <div class="fg"><label>نام تانل</label><input id="sv-l" placeholder="تانل آلمان"></div>
-    <div class="fg"><label>آدرس (IP:PORT)</label><input id="sv-a" dir="ltr" placeholder="10.77.1.2:2013"></div>
-    <div class="fg"><label>سقف کاربران</label><input id="sv-m" type="number" value="3000"></div>
-    <div class="fg"><label>نقش</label>
-      <select id="sv-b">
-        <option value="0">مسیر اصلی (Primary)</option>
-        <option value="1">مسیر پشتیبان (Backup)</option>
-      </select>
-    </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end">
-      <button class="btn" onclick="closeM()">لغو</button>
-      <button class="btn bp" onclick="saveSrv()">ذخیره</button>
-    </div>
-  </div>
-</div>
-
-<div class="md" id="m-logs">
-  <div class="mc" style="max-width:720px">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-      <h3 style="margin:0">لاگ زنده HAProxy</h3>
-      <button class="btn" onclick="openLogs()">بروزرسانی</button>
-    </div>
-    <pre id="log-out" class="logbox">در حال دریافت...</pre>
-    <div style="display:flex;justify-content:flex-end;margin-top:10px">
-      <button class="btn" onclick="closeM()">بستن</button>
-    </div>
-  </div>
-</div>
-
-<div class="md" id="m-set">
-  <div class="mc">
-    <h3 style="margin-top:0">تنظیمات سیستم و هشدار</h3>
-    <div class="fg"><label>نام کاربری</label><input id="st-u"></div>
-    <div class="fg"><label>رمز عبور</label><input id="st-p" type="password"></div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-      <div class="fg"><label>پورت پنل</label><input id="st-port" type="number"></div>
-      <div class="fg"><label>مسیر مخفی (اختیاری)</label><input id="st-path" dir="ltr" placeholder="مثلاً mypanel"></div>
-    </div>
-    <hr style="border:none;border-top:1px solid var(--border);margin:14px 0">
-    <div class="fg" style="display:flex;align-items:center;gap:8px">
-      <input id="st-tgen" type="checkbox" style="width:auto">
-      <label style="margin:0;color:#fff">فعال‌سازی هشدار قطعی روی تلگرام</label>
-    </div>
-    <div class="fg"><label>Bot Token</label><input id="st-tgtok" dir="ltr" placeholder="123456:ABC-DEF..."></div>
-    <div class="fg"><label>Chat ID</label><input id="st-tgcid" dir="ltr" placeholder="123456789"></div>
-    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
-      <button class="btn" onclick="testTg()">تست پیام تلگرام</button>
-      <a class="btn" href="/api/backup">دانلود بکاپ JSON</a>
-      <label class="btn" style="margin:0;cursor:pointer">بازیابی بکاپ<input type="file" accept=".json" style="display:none" onchange="restoreBackup(this)"></label>
-    </div>
-    <div style="display:flex;gap:8px;justify-content:flex-end">
-      <button class="btn" onclick="closeM()">بستن</button>
-      <button class="btn bp" onclick="saveSet()">ذخیره تنظیمات</button>
-    </div>
-  </div>
-</div>
-
+.md{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:50;align-items:center;justify-content:center;padding:15px}
+.mc{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:20px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto}
+.fg{margin-bottom:11px}.fg label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.fg input,.fg select,textarea.cfgbox{width:100%;background:#09090d;border:1px solid var(--border);color:var(--text);padding:9px;border-radius:9px;font-size:12px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.toast{position:fixed;bottom:20px;left:20px;background:#181825;border:1px solid #35354a;color:#fff;padding:10px 16px;border-radius:10px;font-size:12px;z-index:100;display:none}
+pre.logbox,textarea.cfgbox{direction:ltr;text-align:left;font-family:monospace;font-size:11px;background:#09090d;border:1px solid var(--border);border-radius:10px;padding:12px;color:#cbd5e1;max-height:360px;overflow:auto;white-space:pre-wrap}
+table.stbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}table.stbl th,table.stbl td{border-bottom:1px solid var(--border);padding:8px 6px;text-align:center}.win-row{background:rgba(34,197,94,.08)}
+</style></head><body><div class="c">
+<div class="hd"><div class="brand"><span id="ha-dot" class="dot"></span><strong style="font-size:15px">HAProxy Smart Manager</strong><span id="srv-meta" class="pill">0</span><span id="up-meta" class="pill">—</span><a id="gh-link" href="https://github.com/hmidnpr/haproxy-panel" target="_blank" class="btn" style="padding:5px 9px;font-size:11px">GitHub</a><a id="tg-link" href="https://t.me/OxygenNetvpnbot" target="_blank" class="btn" style="padding:5px 9px;font-size:11px;color:var(--sky)">@OxygenNetvpnbot</a></div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn bp" onclick="openInbModal()" data-t="add_port">+ پورت جدید</button><button class="btn bspeed" onclick="openSpeedModal()" data-t="speedtest">تست سرعت واقعی</button><button class="btn bw" onclick="restartHAProxy()" data-t="restart">ری‌استارت</button><button class="btn" onclick="openLogs()" data-t="logs">لاگ</button><button class="btn" onclick="openRawCfg()" data-t="raw_cfg">کانفیگ خام</button><button class="btn" onclick="openSet()" data-t="settings">تنظیمات</button><button class="btn" onclick="toggleLang()" id="lang-btn">EN</button><button class="btn bd" onclick="logout()" data-t="logout">خروج</button></div></div>
+<div class="g4"><div class="cd"><div style="font-size:12px;color:var(--muted)" data-t="online_users">کل کاربران آنلاین</div><div id="tu" style="font-size:28px;font-weight:bold;color:var(--green);margin-top:8px">0</div><div style="font-size:11px;color:var(--muted);margin-top:8px" data-t="active_conns">اتصالات هم‌زمان فعال</div></div><div class="cd"><div style="font-size:12px;color:var(--muted)" data-t="cpu">پردازنده (CPU)</div><div id="cv" style="font-size:28px;font-weight:bold;margin-top:8px">0%</div><div class="bar"><i id="cb" style="width:0%"></i></div></div><div class="cd"><div style="font-size:12px;color:var(--muted)" data-t="ram">حافظه رم (RAM)</div><div id="rv" style="font-size:28px;font-weight:bold;margin-top:8px">0%</div><div class="bar"><i id="rb" style="width:0%"></i></div></div><div class="cd"><div style="font-size:12px;color:var(--muted)" data-t="net_speed">سرعت شبکه (DL / UL)</div><div id="ns" style="font-size:20px;font-weight:bold;margin-top:10px;direction:ltr;text-align:right">0 / 0 Mbps</div><div style="font-size:11px;color:var(--muted);margin-top:8px" data-t="refresh_2s">بروزرسانی هر ۲ ثانیه</div></div></div>
+<div class="chart-wrap"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px"><strong data-t="live_chart">نمودار زنده ترافیک شبکه (Mbps)</strong><div style="display:flex;gap:12px"><span style="color:#38bdf8">● Download</span><span style="color:#a855f7">● Upload</span></div></div><svg viewBox="0 0 600 85" style="width:100%;height:85px;display:block"><polyline id="dl-line" fill="none" stroke="#38bdf8" stroke-width="2"></polyline><polyline id="ul-line" fill="none" stroke="#a855f7" stroke-width="2"></polyline></svg></div>
+<div id="ic"></div></div><div class="toast" id="toast"></div>
+<div class="md" id="m-speed"><div class="mc" style="max-width:740px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px"><h3 style="margin:0" data-t="speed_title">تست سرعت واقعی تانل‌ها و انتخاب بهترین مسیر</h3><div style="display:flex;gap:8px"><select id="sp-inb" style="background:#09090d;border:1px solid var(--border);color:#fff;padding:7px;border-radius:8px;font-size:12px"></select><select id="sp-mb" style="background:#09090d;border:1px solid var(--border);color:#fff;padding:7px;border-radius:8px;font-size:12px"><option value="3">3 MB</option><option value="5" selected>5 MB</option><option value="10">10 MB</option></select><button id="sp-run-btn" class="btn bspeed" onclick="runAllSpeedtests()" data-t="start_test">شروع تست</button></div></div><div id="sp-status" style="font-size:12px;color:var(--sky);margin-bottom:8px"></div><div style="overflow-x:auto"><table class="stbl"><thead><tr><th>تانل</th><th>آدرس</th><th>Ping</th><th>Jitter</th><th>Download</th><th>Upload</th><th>امتیاز</th><th>عملیات</th></tr></thead><tbody id="sp-tbody"><tr><td colspan="8" style="color:var(--muted)">برای شروع تست روی «شروع تست» کلیک کنید.</td></tr></tbody></table></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeM()" data-t="close">بستن</button></div></div></div>
+<div class="md" id="m-inb"><div class="mc"><h3 id="inb-title" style="margin-top:0">پورت ورودی</h3><input type="hidden" id="in-id"><div class="fg"><label>عنوان</label><input id="in-n" placeholder="ورودی اصلی"></div><div class="row2"><div class="fg"><label>پورت</label><input id="in-p" type="number" placeholder="8443"></div><div class="fg"><label>MaxConn</label><input id="in-m" type="number" value="5000"></div></div><div class="row2"><div class="fg"><label>الگوریتم</label><select id="in-b"><option value="first">Failover (first)</option><option value="roundrobin">RoundRobin</option><option value="leastconn">LeastConn</option><option value="source">Source IP</option></select></div><div class="fg"><label>محدودیت هر IP (0=آزاد)</label><input id="in-iplim" type="number" value="0"></div></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeM()" data-t="cancel">لغو</button><button class="btn bp" onclick="saveInb()" data-t="save">ذخیره</button></div></div></div>
+<div class="md" id="m-srv"><div class="mc"><h3 id="srv-title" style="margin-top:0">تانل مقصد</h3><input type="hidden" id="sv-inb"><input type="hidden" id="sv-name"><div class="fg"><label>نام تانل</label><input id="sv-l"></div><div class="fg"><label>آدرس (IP:PORT)</label><input id="sv-a" dir="ltr"></div><div class="row3"><div class="fg"><label>MaxConn</label><input id="sv-m" type="number" value="3000"></div><div class="fg"><label>وزن (Weight)</label><input id="sv-w" type="number" value="100"></div><div class="fg"><label>نقش</label><select id="sv-b"><option value="0">Primary</option><option value="1">Backup</option></select></div></div><div class="row3"><div class="fg"><label>Inter</label><input id="sv-inter" dir="ltr" value="4s"></div><div class="fg"><label>Fall</label><input id="sv-fall" type="number" value="5"></div><div class="fg"><label>Rise</label><input id="sv-rise" type="number" value="2"></div></div><div class="fg"><label>Proxy Protocol</label><select id="sv-sp"><option value="off">Off</option><option value="v1">send-proxy (v1)</option><option value="v2">send-proxy-v2</option></select></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeM()" data-t="cancel">لغو</button><button class="btn bp" onclick="saveSrv()" data-t="save">ذخیره</button></div></div></div>
+<div class="md" id="m-logs"><div class="mc" style="max-width:740px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0" data-t="live_logs">لاگ زنده HAProxy</h3><button class="btn" onclick="openLogs()">Refresh</button></div><pre id="log-out" class="logbox"></pre><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeM()" data-t="close">بستن</button></div></div></div>
+<div class="md" id="m-raw"><div class="mc" style="max-width:740px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">/etc/haproxy/haproxy.cfg</h3><button class="btn" onclick="testCfg()">تست سینتکس</button></div><textarea id="raw-txt" class="cfgbox" rows="16"></textarea><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeM()" data-t="close">بستن</button><button class="btn bp" onclick="saveRawCfg()">ذخیره و Reload</button></div></div></div>
+<div class="md" id="m-set"><div class="mc" style="max-width:520px"><h3 style="margin-top:0" data-t="settings_title">تنظیمات سیستم، امنیت و هشدار</h3><div class="row2"><div class="fg"><label>نام کاربری</label><input id="st-u"></div><div class="fg"><label>رمز عبور</label><input id="st-p" type="password"></div></div><div class="row2"><div class="fg"><label>پورت پنل</label><input id="st-port" type="number"></div><div class="fg"><label>مسیر مخفی</label><input id="st-path" dir="ltr"></div></div><div class="fg"><label>IP Whitelist (با کاما جدا کنید)</label><input id="st-wl" dir="ltr"></div><div class="row2"><div class="fg"><label>پورت ایجنت تست سرعت</label><input id="st-agport" type="number" value="9099"></div><div class="fg"><label>توکن ایجنت (اختیاری)</label><input id="st-agtok" dir="ltr"></div></div><hr style="border:none;border-top:1px solid var(--border);margin:12px 0"><div class="fg" style="display:flex;align-items:center;gap:8px"><input id="st-tgen" type="checkbox" style="width:auto"><label style="margin:0;color:#fff">هشدار قطعی روی تلگرام</label></div><div class="row2"><div class="fg"><label>Bot Token</label><input id="st-tgtok" dir="ltr"></div><div class="fg"><label>Chat ID</label><input id="st-tgcid" dir="ltr"></div></div><div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap"><button class="btn" onclick="testTg()">تست تلگرام</button><button class="btn" onclick="api('/api/action?act=clear_counters',null,'شمارنده‌ها صفر شد')">صفر کردن خطاها</button><a class="btn" href="/api/backup">دانلود بکاپ</a><label class="btn" style="margin:0;cursor:pointer">بازیابی بکاپ<input type="file" accept=".json" style="display:none" onchange="restoreBackup(this)"></label></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeM()" data-t="close">بستن</button><button class="btn bp" onclick="saveSet()" data-t="save">ذخیره</button></div></div></div>
 <script>
-let lastNet=null,curCfg=null,dlHist=Array(30).fill(0),ulHist=Array(30).fill(0);
-function toast(msg,err=false){
-  const t=document.getElementById("toast");t.innerText=msg;
-  t.style.borderColor=err?"#ef4444":"#22c55e";t.style.display="block";
-  clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display="none",3200);
-}
+const I18N={fa:{add_port:"+ پورت جدید",speedtest:"تست سرعت واقعی",restart:"ری‌استارت",logs:"لاگ",raw_cfg:"کانفیگ خام",settings:"تنظیمات",logout:"خروج",online_users:"کل کاربران آنلاین",active_conns:"اتصالات هم‌زمان فعال",cpu:"پردازنده (CPU)",ram:"حافظه رم (RAM)",net_speed:"سرعت شبکه (DL / UL)",refresh_2s:"بروزرسانی هر ۲ ثانیه",live_chart:"نمودار زنده ترافیک شبکه (Mbps)",speed_title:"تست سرعت واقعی تانل‌ها و انتخاب بهترین مسیر",start_test:"شروع تست",close:"بستن",cancel:"لغو",save:"ذخیره",live_logs:"لاگ زنده HAProxy",settings_title:"تنظیمات سیستم، امنیت و هشدار"},en:{add_port:"+ New Inbound",speedtest:"Real Speedtest",restart:"Restart",logs:"Logs",raw_cfg:"Raw Config",settings:"Settings",logout:"Logout",online_users:"Online Users",active_conns:"Concurrent connections",cpu:"CPU Usage",ram:"RAM Usage",net_speed:"Network (DL / UL)",refresh_2s:"Updates every 2s",live_chart:"Live Network Traffic (Mbps)",speed_title:"Real Tunnel Speedtest & Best Route Advisor",start_test:"Run Test",close:"Close",cancel:"Cancel",save:"Save",live_logs:"HAProxy Live Logs",settings_title:"System, Security & Alert Settings"}};
+let lang=localStorage.getItem("hp_lang")||"fa",lastNet=null,curCfg=null,dlHist=Array(30).fill(0),ulHist=Array(30).fill(0);
+function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="fa"?"rtl":"ltr";document.getElementById("lang-btn").innerText=lang==="fa"?"EN":"FA";document.querySelectorAll("[data-t]").forEach(e=>{const k=e.getAttribute("data-t");if(I18N[lang][k])e.innerText=I18N[lang][k]})}
+function toggleLang(){lang=lang==="fa"?"en":"fa";localStorage.setItem("hp_lang",lang);applyLang();upd()}
+function toast(m,err=false){const t=document.getElementById("toast");t.innerText=m;t.style.borderColor=err?"#ef4444":"#22c55e";t.style.display="block";clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display="none",3000)}
 function openM(i){document.getElementById(i).style.display="flex"}
 function closeM(){document.querySelectorAll(".md").forEach(m=>m.style.display="none")}
-async function api(u,b=null,okMsg="انجام شد"){
-  const r=await fetch(u,b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{});
-  if(r.status===401){location.reload();return null}
-  if(!r.ok){toast(await r.text(),true);return null}
-  if(okMsg)toast(okMsg);
-  upd();return r;
-}
-function openInbModal(inb=null){
-  document.getElementById("inb-title").innerText=inb?"ویرایش پورت ورودی":"افزودن پورت ورودی";
-  document.getElementById("in-id").value=inb?inb.id:"";
-  document.getElementById("in-n").value=inb?inb.name:"";
-  document.getElementById("in-p").value=inb?inb.port:"";
-  document.getElementById("in-m").value=inb?inb.maxconn:5000;
-  document.getElementById("in-b").value=inb?inb.balance:"first";
-  openM("m-inb");
-}
-function saveInb(){
-  const id=document.getElementById("in-id").value,name=document.getElementById("in-n").value||"پورت جدید",port=parseInt(document.getElementById("in-p").value),maxconn=parseInt(document.getElementById("in-m").value)||5000,balance=document.getElementById("in-b").value;
-  if(!port)return toast("شماره پورت را وارد کنید",true);
-  closeM();api("/api/manage",{action:id?"edit_inbound":"add_inbound",id,name,port,maxconn,balance},"پورت ذخیره شد");
-}
-function delInb(id){if(confirm("این پورت حذف شود؟"))api("/api/manage",{action:"del_inbound",id},"پورت حذف شد")}
-function openSrvModal(inbId,sv=null){
-  document.getElementById("srv-title").innerText=sv?"ویرایش تانل مقصد":"افزودن تانل مقصد";
-  document.getElementById("sv-inb").value=inbId;
-  document.getElementById("sv-name").value=sv?sv.name:"";
-  document.getElementById("sv-l").value=sv?sv.label:"";
-  document.getElementById("sv-a").value=sv?sv.addr:"";
-  document.getElementById("sv-m").value=sv?sv.maxconn:3000;
-  document.getElementById("sv-b").value=sv?(sv.backup?"1":"0"):"0";
-  openM("m-srv");
-}
-function saveSrv(){
-  const inb_id=document.getElementById("sv-inb").value,name=document.getElementById("sv-name").value,label=document.getElementById("sv-l").value||"تانل",addr=document.getElementById("sv-a").value.trim(),maxconn=parseInt(document.getElementById("sv-m").value)||3000,backup=document.getElementById("sv-b").value==="1";
-  if(!addr.includes(":"))return toast("فرمت IP:PORT اشتباه است",true);
-  closeM();api("/api/manage",{action:name?"edit_server":"add_server",inb_id,name,label,addr,maxconn,backup},"تانل ذخیره شد");
-}
-function delSrv(inb_id,name){if(confirm("این تانل حذف شود؟"))api("/api/manage",{action:"del_server",inb_id,name},"تانل حذف شد")}
-function restartHAProxy(){if(confirm("سرویس HAProxy ری‌استارت شود؟"))api("/api/action?act=restart_haproxy",null,"HAProxy ری‌استارت شد")}
-async function testCfg(){
-  const r=await fetch("/api/action?act=test_config");const d=await r.json();
-  toast(d.ok?"کانفیگ کاملاً سالم است":d.msg,!d.ok);
-}
-async function openLogs(){
-  openM("m-logs");document.getElementById("log-out").innerText="در حال دریافت...";
-  const r=await fetch("/api/logs");const d=await r.json();
-  document.getElementById("log-out").innerText=d.logs;
-}
-function openSet(){
-  if(!curCfg)return;
-  document.getElementById("st-u").value=curCfg.auth.user||"";
-  document.getElementById("st-p").value=curCfg.auth.pass||"";
-  document.getElementById("st-port").value=curCfg.panel_port||8090;
-  document.getElementById("st-path").value=curCfg.secret_path||"";
-  const ta=curCfg.telegram_alert||{};
-  document.getElementById("st-tgen").checked=!!ta.enabled;
-  document.getElementById("st-tgtok").value=ta.bot_token||"";
-  document.getElementById("st-tgcid").value=ta.chat_id||"";
-  openM("m-set");
-}
-async function saveSet(){
-  const payload={
-    action:"save_settings",user:document.getElementById("st-u").value.trim(),pass:document.getElementById("st-p").value.trim(),
-    panel_port:parseInt(document.getElementById("st-port").value)||8090,secret_path:document.getElementById("st-path").value.trim(),
-    tg_enabled:document.getElementById("st-tgen").checked,tg_token:document.getElementById("st-tgtok").value.trim(),tg_chat_id:document.getElementById("st-tgcid").value.trim()
-  };
-  const r=await fetch("/api/manage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  if(!r.ok)return toast(await r.text(),true);
-  const res=await r.json();closeM();toast("تنظیمات ذخیره شد");
-  if(res.restart){
-    toast("پورت تغییر کرد، انتقال به آدرس جدید...");
-    setTimeout(()=>{location.href=`${location.protocol}//${location.hostname}:${res.port}/${res.secret_path}`},1800);
-  }else if(res.secret_path!==undefined){
-    const target="/"+res.secret_path;
-    if(location.pathname!==target)location.pathname=target;
-  }
-}
-async function testTg(){
-  const r=await fetch("/api/action?act=test_tg");const d=await r.json();
-  toast(d.ok?"پیام تست به تلگرام ارسال شد":("خطا: "+d.msg),!d.ok);
-}
-function restoreBackup(inp){
-  const f=inp.files[0];if(!f)return;
-  const rd=new FileReader();
-  rd.onload=async()=>{
-    try{const data=JSON.parse(rd.result);await api("/api/manage",{action:"restore_backup",data},"بکاپ بازیابی شد");closeM();}
-    catch(e){toast("فایل JSON معتبر نیست",true)}
-  };
-  rd.readAsText(f);
-}
+async function api(u,b=null,ok="OK"){const r=await fetch(u,b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{});if(r.status===401){location.reload();return null}if(!r.ok){toast(await r.text(),true);return null}if(ok)toast(ok);upd();return r}
+function openInbModal(i=null){document.getElementById("in-id").value=i?i.id:"";document.getElementById("in-n").value=i?i.name:"";document.getElementById("in-p").value=i?i.port:"";document.getElementById("in-m").value=i?i.maxconn:5000;document.getElementById("in-b").value=i?i.balance:"first";document.getElementById("in-iplim").value=i?(i.ip_limit||0):0;openM("m-inb")}
+function saveInb(){const id=document.getElementById("in-id").value,name=document.getElementById("in-n").value||"Inbound",port=parseInt(document.getElementById("in-p").value),maxconn=parseInt(document.getElementById("in-m").value)||5000,balance=document.getElementById("in-b").value,ip_limit=parseInt(document.getElementById("in-iplim").value)||0;if(!port)return toast("Port required",true);closeM();api("/api/manage",{action:id?"edit_inbound":"add_inbound",id,name,port,maxconn,balance,ip_limit},"Saved")}
+function delInb(id){if(confirm("Delete inbound?"))api("/api/manage",{action:"del_inbound",id},"Deleted")}
+function openSrvModal(inbId,s=null){document.getElementById("sv-inb").value=inbId;document.getElementById("sv-name").value=s?s.name:"";document.getElementById("sv-l").value=s?s.label:"";document.getElementById("sv-a").value=s?s.addr:"";document.getElementById("sv-m").value=s?s.maxconn:3000;document.getElementById("sv-w").value=s?(s.weight||100):100;document.getElementById("sv-b").value=s?(s.backup?"1":"0"):"0";document.getElementById("sv-inter").value=s?(s.inter||"4s"):"4s";document.getElementById("sv-fall").value=s?(s.fall||5):5;document.getElementById("sv-rise").value=s?(s.rise||2):2;document.getElementById("sv-sp").value=s?(s.send_proxy||"off"):"off";openM("m-srv")}
+function saveSrv(){const inb_id=document.getElementById("sv-inb").value,name=document.getElementById("sv-name").value,label=document.getElementById("sv-l").value||"Tunnel",addr=document.getElementById("sv-a").value.trim(),maxconn=parseInt(document.getElementById("sv-m").value)||3000,weight=parseInt(document.getElementById("sv-w").value)||100,backup=document.getElementById("sv-b").value==="1",inter=document.getElementById("sv-inter").value.trim()||"4s",fall=parseInt(document.getElementById("sv-fall").value)||5,rise=parseInt(document.getElementById("sv-rise").value)||2,send_proxy=document.getElementById("sv-sp").value;if(!addr.includes(":"))return toast("Invalid IP:PORT",true);closeM();api("/api/manage",{action:name?"edit_server":"add_server",inb_id,name,label,addr,maxconn,weight,backup,inter,fall,rise,send_proxy},"Saved")}
+function delSrv(i,n){if(confirm("Delete tunnel?"))api("/api/manage",{action:"del_server",inb_id:i,name:n},"Deleted")}
+function promotePrimary(i,n){api("/api/manage",{action:"promote_primary",inb_id:i,name:n},"Primary updated!")}
+function restartHAProxy(){if(confirm("Restart HAProxy?"))api("/api/action?act=restart_haproxy",null,"HAProxy restarted")}
+async function testCfg(){const r=await fetch("/api/action?act=test_config");const d=await r.json();toast(d.ok?"Config valid":d.msg,!d.ok)}
+async function openLogs(){openM("m-logs");const r=await fetch("/api/logs");const d=await r.json();document.getElementById("log-out").innerText=d.logs}
+async function openRawCfg(){openM("m-raw");const r=await fetch("/api/raw_cfg");const d=await r.json();document.getElementById("raw-txt").value=d.content}
+async function saveRawCfg(){await api("/api/raw_cfg",{content:document.getElementById("raw-txt").value},"Config reloaded");closeM()}
+function openSpeedModal(pre=null){if(!curCfg)return;const sel=document.getElementById("sp-inb");sel.innerHTML=`<option value="ALL">${lang==="fa"?"همه پورت‌ها":"All Inbounds"}</option>`+curCfg.inbounds.map(i=>`<option value="${i.id}">${i.name} (${i.port})</option>`).join("");if(pre)sel.value=pre;document.getElementById("sp-status").innerText="";openM("m-speed")}
+async function runAllSpeedtests(){if(!curCfg)return;const selId=document.getElementById("sp-inb").value,mb=parseInt(document.getElementById("sp-mb").value)||5,targets=[];for(const i of curCfg.inbounds){if(selId!=="ALL"&&i.id!==selId)continue;for(const s of i.servers)targets.push({inb:i,sv:s})}if(!targets.length)return toast("No tunnels",true);const btn=document.getElementById("sp-run-btn"),st=document.getElementById("sp-status"),tb=document.getElementById("sp-tbody");btn.disabled=true;tb.innerHTML="";const res=[];for(let k=0;k<targets.length;k++){const {inb,sv}=targets[k];st.innerText=`[${k+1}/${targets.length}] Testing ${sv.label} (${sv.addr})...`;const r=await fetch("/api/speedtest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({addr:sv.addr,mb})});res.push({inb,sv,res:await r.json()});renderSpeed(res,false)}btn.disabled=false;st.innerText=lang==="fa"?"تست سرعت تکمیل شد:":"Speedtest completed:";renderSpeed(res,true)}
+function renderSpeed(arr,done){const tb=document.getElementById("sp-tbody"),sorted=[...arr].sort((a,b)=>(b.res.score||0)-(a.res.score||0)),best=sorted.length&&sorted[0].res.ok?sorted[0].res.score:-1;tb.innerHTML=sorted.map((x,i)=>{const {inb,sv,res}=x,win=done&&i===0&&best>0,dl=res.agent_ok?`<strong>${res.dl_mbps}</strong> Mbps`:`<span style="color:var(--muted)">No Agent</span>`,ul=res.agent_ok?`<strong>${res.ul_mbps}</strong> Mbps`:`<span style="color:var(--muted)">No Agent</span>`,bg=win?`<span class="bg bu">🏆 ${lang==="fa"?"پیشنهاد برتر":"Best"}</span>`:`<span class="pill">#${i+1}</span>`,btn=res.ok?`<button class="btn bs" style="padding:4px 8px;font-size:11px" onclick="promotePrimary('${inb.id}','${sv.name}')">${lang==="fa"?"تنظیم اصلی":"Set Primary"}</button>`:"—";return `<tr class="${win?"win-row":""}"><td>${bg} <strong>${sv.label}</strong></td><td dir="ltr">${sv.addr}</td><td dir="ltr">${res.ping>=0?res.ping+" ms":"Timeout"}</td><td dir="ltr">${res.jitter>=0?res.jitter+" ms":"—"}</td><td dir="ltr">${dl}</td><td dir="ltr">${ul}</td><td><strong>${res.score||0}</strong></td><td>${btn}</td></tr>`}).join("")}
+function openSet(){if(!curCfg)return;document.getElementById("st-u").value=curCfg.auth.user||"";document.getElementById("st-p").value=curCfg.auth.pass||"";document.getElementById("st-port").value=curCfg.panel_port||8090;document.getElementById("st-path").value=curCfg.secret_path||"";document.getElementById("st-wl").value=curCfg.ip_whitelist||"";document.getElementById("st-agport").value=curCfg.agent_port||9099;document.getElementById("st-agtok").value=curCfg.agent_token||"";const ta=curCfg.telegram_alert||{};document.getElementById("st-tgen").checked=!!ta.enabled;document.getElementById("st-tgtok").value=ta.bot_token||"";document.getElementById("st-tgcid").value=ta.chat_id||"";openM("m-set")}
+async function saveSet(){const p={action:"save_settings",user:document.getElementById("st-u").value.trim(),pass:document.getElementById("st-p").value.trim(),panel_port:parseInt(document.getElementById("st-port").value)||8090,secret_path:document.getElementById("st-path").value.trim(),ip_whitelist:document.getElementById("st-wl").value.trim(),agent_port:parseInt(document.getElementById("st-agport").value)||9099,agent_token:document.getElementById("st-agtok").value.trim(),tg_enabled:document.getElementById("st-tgen").checked,tg_token:document.getElementById("st-tgtok").value.trim(),tg_chat_id:document.getElementById("st-tgcid").value.trim()};const r=await fetch("/api/manage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});if(!r.ok)return toast(await r.text(),true);const d=await r.json();closeM();toast("Saved");if(d.restart)setTimeout(()=>{location.href=`${location.protocol}//${location.hostname}:${d.port}/${d.secret_path}`},1800)}
+async function testTg(){const r=await fetch("/api/action?act=test_tg");const d=await r.json();toast(d.ok?"Sent!":d.msg,!d.ok)}
+function restoreBackup(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=async()=>{try{await api("/api/manage",{action:"restore_backup",data:JSON.parse(rd.result)},"Restored");closeM()}catch(e){toast("Invalid JSON",true)}};rd.readAsText(f)}
 async function logout(){await fetch("/api/logout",{method:"POST"});location.reload()}
-function drawChart(){
-  const maxVal=Math.max(5,...dlHist,...ulHist);
-  const toPts=arr=>arr.map((v,i)=>`${(i*600)/29},${86-(v/maxVal)*78}`).join(" ");
-  document.getElementById("dl-line").setAttribute("points",toPts(dlHist));
-  document.getElementById("ul-line").setAttribute("points",toPts(ulHist));
-}
-async function upd(){
-  try{
-    const r=await fetch("/api/stats");if(r.status===401){location.reload();return}
-    const d=await r.json();curCfg=d.cfg;const s=d.sys,l=d.live,pings=d.pings||{};
-    document.getElementById("ha-dot").className="dot"+(s.haproxy_active?"":" off");
-    document.getElementById("up-meta").innerText="آپتایم: "+s.uptime;
-    if(curCfg.github)document.getElementById("gh-link").href=curCfg.github;
-    if(curCfg.telegram)document.getElementById("tg-link").href=curCfg.telegram;
-    document.getElementById("cv").innerText=s.cpu_pct+"%";document.getElementById("cb").style.width=s.cpu_pct+"%";
-    document.getElementById("rv").innerText=s.ram_pct+"%";document.getElementById("rb").style.width=s.ram_pct+"%";
-    const now=Date.now();
-    if(lastNet){
-      const dt=(now-lastNet.t)/1000,rx=Math.max(0,((s.rx-lastNet.rx)*8)/(dt*1e6)),tx=Math.max(0,((s.tx-lastNet.tx)*8)/(dt*1e6));
-      document.getElementById("ns").innerText=rx.toFixed(1)+" / "+tx.toFixed(1)+" Mbps";
-      dlHist.push(rx);dlHist.shift();ulHist.push(tx);ulHist.shift();drawChart();
-    }
-    lastNet={rx:s.rx,tx:s.tx,t:now};
-    let tu=0,activeSrv=0,h="";
-    for(const inb of curCfg.inbounds){
-      const fe=l[inb.id+":FRONTEND"]||{scur:0};tu+=fe.scur;const be="be_"+inb.id;let sh="";
-      const inbJson=JSON.stringify(inb).replace(/'/g,"&#39;");
-      for(const sv of inb.servers){
-        const st=l[be+":"+sv.name]||{scur:0,slim:sv.maxconn,bin:0,bout:0,econ:0,status:"WAIT"},up=st.status.startsWith("UP"),mt=st.status.includes("MAINT"),bc=mt?"bm":(up?"bu":"bdown");
-        if(up)activeSrv++;
-        const ms=pings[sv.addr];
-        const pTxt=ms===undefined?"...":(ms<0?"Timeout":ms+"ms");
-        const pCls=ms<0?"ping-bad":(ms<120?"ping-ok":"ping-mid");
-        const svJson=JSON.stringify(sv).replace(/'/g,"&#39;");
-        sh+=`<div class="sc"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${sv.label}</strong><div style="display:flex;gap:6px;align-items:center"><span class="pill ${pCls}" style="direction:ltr">${pTxt}</span><span class="bg ${bc}">${st.status}</span></div></div><div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${sv.addr} · <span class="pill">${sv.backup?"Backup":"Primary"}</span></div><div style="font-size:24px;font-weight:bold;margin:2px 0">${st.scur} <span style="font-size:11px;color:var(--muted)">/ ${st.slim}</span></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);border-top:1px solid #262634;padding-top:6px"><span>${st.bin}/${st.bout} GB</span><span>خطا: ${st.econ}</span></div><div style="display:flex;gap:6px;margin-top:4px">${mt?`<button class="btn bs" style="flex:1;padding:6px" onclick="api('/api/action?act=enable&be=${be}&sv=${sv.name}',null,'تانل فعال شد')">فعال</button>`:`<button class="btn" style="flex:1;padding:6px" onclick="api('/api/action?act=disable&be=${be}&sv=${sv.name}',null,'تانل متوقف شد')">توقف</button>`}<button class="btn" style="padding:6px 9px" onclick='openSrvModal("${inb.id}",${svJson})'>ویرایش</button><button class="btn bd" style="padding:6px 9px" onclick="delSrv('${inb.id}','${sv.name}')">حذف</button></div></div>`;
-      }
-      h+=`<div class="ib"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px;flex-wrap:wrap;gap:8px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>${inb.name}</strong><span class="pill">پورت: ${inb.port}</span><span class="pill">${inb.balance}</span><span style="font-size:12px;color:var(--muted)">آنلاین: <strong style="color:var(--green)">${fe.scur}</strong>/${inb.maxconn}</span></div><div style="display:flex;gap:6px"><button class="btn bp" onclick="openSrvModal('${inb.id}')">+ تانل</button><button class="btn" onclick='openInbModal(${inbJson})'>ویرایش</button><button class="btn bd" onclick="delInb('${inb.id}')">حذف</button></div></div><div class="g2">${sh||"<div style='color:var(--muted);font-size:12px'>هنوز تانلی ثبت نشده است.</div>"}</div></div>`;
-    }
-    document.getElementById("tu").innerText=tu;
-    document.getElementById("srv-meta").innerText=`تانل فعال: ${activeSrv}`;
-    document.getElementById("ic").innerHTML=h;
-  }catch(e){}
-}
-upd();setInterval(upd,2000);
-</script>
-</body>
-</html>
+function drawChart(){const m=Math.max(5,...dlHist,...ulHist),pts=a=>a.map((v,i)=>`${(i*600)/29},${81-(v/m)*73}`).join(" ");document.getElementById("dl-line").setAttribute("points",pts(dlHist));document.getElementById("ul-line").setAttribute("points",pts(ulHist))}
+async function upd(){try{const r=await fetch("/api/stats");if(r.status===401){location.reload();return}const d=await r.json();curCfg=d.cfg;const s=d.sys,l=d.live,pings=d.pings||{};document.getElementById("ha-dot").className="dot"+(s.haproxy_active?"":" off");document.getElementById("up-meta").innerText=(lang==="fa"?"آپتایم: ":"Uptime: ")+s.uptime;document.getElementById("cv").innerText=s.cpu_pct+"%";document.getElementById("cb").style.width=s.cpu_pct+"%";document.getElementById("rv").innerText=s.ram_pct+"%";document.getElementById("rb").style.width=s.ram_pct+"%";const now=Date.now();if(lastNet){const dt=(now-lastNet.t)/1000,rx=Math.max(0,((s.rx-lastNet.rx)*8)/(dt*1e6)),tx=Math.max(0,((s.tx-lastNet.tx)*8)/(dt*1e6));document.getElementById("ns").innerText=rx.toFixed(1)+" / "+tx.toFixed(1)+" Mbps";dlHist.push(rx);dlHist.shift();ulHist.push(tx);ulHist.shift();drawChart()}lastNet={rx:s.rx,tx:s.tx,t:now};let tu=0,act=0,h="";for(const i of curCfg.inbounds){const fe=l[i.id+":FRONTEND"]||{scur:0};tu+=fe.scur;const be="be_"+i.id;let sh="";const ij=JSON.stringify(i).replace(/'/g,"&#39;");for(const s of i.servers){const st=l[be+":"+s.name]||{scur:0,slim:s.maxconn,bin:0,bout:0,econ:0,status:"WAIT"},up=st.status.startsWith("UP"),mt=st.status.includes("MAINT"),bc=mt?"bm":(up?"bu":"bdown");if(up)act++;const ms=pings[s.addr],pt=ms===undefined?"...":(ms<0?"Timeout":ms+"ms"),pc=ms<0?"ping-bad":(ms<120?"ping-ok":"ping-mid"),sj=JSON.stringify(s).replace(/'/g,"&#39;");sh+=`<div class="sc"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${s.label}</strong><div style="display:flex;gap:5px"><span class="pill ${pc}" style="direction:ltr">${pt}</span><span class="bg ${bc}">${st.status}</span></div></div><div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${s.addr} · <span class="pill">${s.backup?"Backup":"Primary"}</span> <span class="pill">W:${s.weight||100}</span></div><div style="font-size:24px;font-weight:bold;margin:2px 0">${st.scur} <span style="font-size:11px;color:var(--muted)">/ ${st.slim}</span></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);border-top:1px solid #262634;padding-top:6px"><span>${st.bin}/${st.bout} GB</span><span>${lang==="fa"?"خطا: ":"Err: "}${st.econ}</span></div><div style="display:flex;gap:6px;margin-top:4px">${mt?`<button class="btn bs" style="flex:1;padding:6px" onclick="api('/api/action?act=enable&be=${be}&sv=${s.name}',null,'Enabled')">${lang==="fa"?"فعال":"Enable"}</button>`:`<button class="btn" style="flex:1;padding:6px" onclick="api('/api/action?act=disable&be=${be}&sv=${s.name}',null,'Paused')">${lang==="fa"?"توقف":"Pause"}</button>`}<button class="btn" style="padding:6px 9px" onclick='openSrvModal("${i.id}",${sj})'>${lang==="fa"?"ویرایش":"Edit"}</button><button class="btn bd" style="padding:6px 9px" onclick="delSrv('${i.id}','${s.name}')">${lang==="fa"?"حذف":"Del"}</button></div></div>`}h+=`<div class="ib"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px;flex-wrap:wrap;gap:8px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>${i.name}</strong><span class="pill">${lang==="fa"?"پورت: ":"Port: "}${i.port}</span><span class="pill">${i.balance}</span><span style="font-size:12px;color:var(--muted)">${lang==="fa"?"آنلاین: ":"Online: "}<strong style="color:var(--green)">${fe.scur}</strong>/${i.maxconn}</span></div><div style="display:flex;gap:6px"><button class="btn bspeed" onclick="openSpeedModal('${i.id}')">${lang==="fa"?"تست سرعت":"Speedtest"}</button><button class="btn bp" onclick="openSrvModal('${i.id}')">+ ${lang==="fa"?"تانل":"Tunnel"}</button><button class="btn" onclick='openInbModal(${ij})'>${lang==="fa"?"ویرایش":"Edit"}</button><button class="btn bd" onclick="delInb('${i.id}')">${lang==="fa"?"حذف":"Del"}</button></div></div><div class="g2">${sh}</div></div>`}document.getElementById("tu").innerText=tu;document.getElementById("srv-meta").innerText=(lang==="fa"?"تانل فعال: ":"Active: ")+act;document.getElementById("ic").innerHTML=h}catch(e){}}
+applyLang();upd();setInterval(upd,2000);
+</script></body></html>

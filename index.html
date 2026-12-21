@@ -1,78 +1,1807 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>HAProxy Smart Manager v2</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HAProxy Smart Manager</title>
 <style>
-:root{--bg:#08080c;--card:#111117;--card2:#16161f;--border:#252532;--text:#f4f4f6;--muted:#9ca3af;--green:#22c55e;--red:#ef4444;--amber:#f59e0b;--sky:#38bdf8;--accent:#6366f1}
-*{box-sizing:border-box;font-family:Tahoma,sans-serif}
-body{background:radial-gradient(circle at top right,#16182c 0%,var(--bg) 52%);color:var(--text);margin:0;padding:18px;min-height:100vh}
-.c{max-width:1240px;margin:0 auto}
-.hd{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(135deg,rgba(22,22,32,.95),rgba(15,15,22,.95));border:1px solid var(--border);padding:14px 18px;border-radius:16px;margin-bottom:18px;flex-wrap:wrap;gap:12px;box-shadow:0 12px 32px rgba(0,0,0,.4)}
-.brand{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}.dot.off{background:var(--red)}
-.btn{background:#181824;color:var(--text);border:1px solid var(--border);padding:8px 12px;border-radius:9px;cursor:pointer;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:.15s}.btn:hover{border-color:#44445a;background:#222232}
-.bp{background:linear-gradient(135deg,#6366f1,#4f46e5);color:#fff;font-weight:bold;border:none}
-.bspeed{background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-weight:bold;border:none}
-.bw{border-color:rgba(245,158,11,.45);color:#fcd34d;background:rgba(245,158,11,.08)}
-.bd{border-color:rgba(239,68,68,.4);color:#fca5a5;background:rgba(239,68,68,.08)}
-.bs{border-color:rgba(34,197,94,.4);color:#86efac;background:rgba(34,197,94,.08)}
-.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:16px}
-.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px}
-.cd,.ib,.chart-wrap{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:16px;margin-bottom:16px}
-.sc{background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
-.bar{height:6px;background:#22222e;border-radius:99px;overflow:hidden;margin-top:10px}.bar>i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--sky));border-radius:99px}
-.bg{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:bold}.bu{background:rgba(34,197,94,.15);color:var(--green)}.bdown{background:rgba(239,68,68,.15);color:var(--red)}.bm{background:rgba(245,158,11,.15);color:var(--amber)}
-.pill{background:#1d1d29;border:1px solid #2e2e3f;padding:2px 8px;border-radius:99px;font-size:11px;color:#d4d4d8}
-.ping-ok{color:var(--green)}.ping-mid{color:var(--amber)}.ping-bad{color:var(--red)}
-.md{display:none;position:fixed;inset:0;background:rgba(0,0,0,.82);z-index:50;align-items:center;justify-content:center;padding:15px}
-.mc{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:20px;width:100%;max-width:480px;max-height:92vh;overflow-y:auto}
-.fg{margin-bottom:11px}.fg label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.fg input,.fg select,textarea.cfgbox{width:100%;background:#09090d;border:1px solid var(--border);color:var(--text);padding:9px;border-radius:9px;font-size:12px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
-.toast{position:fixed;bottom:20px;left:20px;background:#181825;border:1px solid #35354a;color:#fff;padding:10px 16px;border-radius:10px;font-size:12px;z-index:100;display:none}
-pre.logbox,textarea.cfgbox{direction:ltr;text-align:left;font-family:monospace;font-size:11px;background:#09090d;border:1px solid var(--border);border-radius:10px;padding:12px;color:#cbd5e1;max-height:360px;overflow:auto;white-space:pre-wrap}
-table.stbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}table.stbl th,table.stbl td{border-bottom:1px solid var(--border);padding:8px 6px;text-align:center}.win-row{background:rgba(34,197,94,.08)}
-</style></head><body><div class="c">
-<div class="hd"><div class="brand"><span id="ha-dot" class="dot"></span><strong style="font-size:15px">HAProxy Smart Manager</strong><span id="srv-meta" class="pill">0</span><span id="up-meta" class="pill">—</span><a id="gh-link" href="https://github.com/hmidnpr/haproxy-panel" target="_blank" class="btn" style="padding:5px 9px;font-size:11px">GitHub</a><a id="tg-link" href="https://t.me/OxygenNetvpnbot" target="_blank" class="btn" style="padding:5px 9px;font-size:11px;color:var(--sky)">@OxygenNetvpnbot</a></div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn bp" onclick="openInbModal()" data-t="add_port">+ پورت جدید</button><button class="btn bspeed" onclick="openSpeedModal()" data-t="speedtest">تست سرعت واقعی</button><button class="btn bw" onclick="restartHAProxy()" data-t="restart">ری‌استارت</button><button class="btn" onclick="openLogs()" data-t="logs">لاگ</button><button class="btn" onclick="openRawCfg()" data-t="raw_cfg">کانفیگ خام</button><button class="btn" onclick="openSet()" data-t="settings">تنظیمات</button><button class="btn" onclick="toggleLang()" id="lang-btn">EN</button><button class="btn bd" onclick="logout()" data-t="logout">خروج</button></div></div>
-<div class="g4"><div class="cd"><div style="font-size:12px;color:var(--muted)" data-t="online_users">کل کاربران آنلاین</div><div id="tu" style="font-size:28px;font-weight:bold;color:var(--green);margin-top:8px">0</div><div style="font-size:11px;color:var(--muted);margin-top:8px" data-t="active_conns">اتصالات هم‌زمان فعال</div></div><div class="cd"><div style="font-size:12px;color:var(--muted)" data-t="cpu">پردازنده (CPU)</div><div id="cv" style="font-size:28px;font-weight:bold;margin-top:8px">0%</div><div class="bar"><i id="cb" style="width:0%"></i></div></div><div class="cd"><div style="font-size:12px;color:var(--muted)" data-t="ram">حافظه رم (RAM)</div><div id="rv" style="font-size:28px;font-weight:bold;margin-top:8px">0%</div><div class="bar"><i id="rb" style="width:0%"></i></div></div><div class="cd"><div style="font-size:12px;color:var(--muted)" data-t="net_speed">سرعت شبکه (DL / UL)</div><div id="ns" style="font-size:20px;font-weight:bold;margin-top:10px;direction:ltr;text-align:right">0 / 0 Mbps</div><div style="font-size:11px;color:var(--muted);margin-top:8px" data-t="refresh_2s">بروزرسانی هر ۲ ثانیه</div></div></div>
-<div class="chart-wrap"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:12px"><strong data-t="live_chart">نمودار زنده ترافیک شبکه (Mbps)</strong><div style="display:flex;gap:12px"><span style="color:#38bdf8">● Download</span><span style="color:#a855f7">● Upload</span></div></div><svg viewBox="0 0 600 85" style="width:100%;height:85px;display:block"><polyline id="dl-line" fill="none" stroke="#38bdf8" stroke-width="2"></polyline><polyline id="ul-line" fill="none" stroke="#a855f7" stroke-width="2"></polyline></svg></div>
-<div id="ic"></div></div><div class="toast" id="toast"></div>
-<div class="md" id="m-speed"><div class="mc" style="max-width:740px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px"><h3 style="margin:0" data-t="speed_title">تست سرعت واقعی تانل‌ها و انتخاب بهترین مسیر</h3><div style="display:flex;gap:8px"><select id="sp-inb" style="background:#09090d;border:1px solid var(--border);color:#fff;padding:7px;border-radius:8px;font-size:12px"></select><select id="sp-mb" style="background:#09090d;border:1px solid var(--border);color:#fff;padding:7px;border-radius:8px;font-size:12px"><option value="3">3 MB</option><option value="5" selected>5 MB</option><option value="10">10 MB</option></select><button id="sp-run-btn" class="btn bspeed" onclick="runAllSpeedtests()" data-t="start_test">شروع تست</button></div></div><div id="sp-status" style="font-size:12px;color:var(--sky);margin-bottom:8px"></div><div style="overflow-x:auto"><table class="stbl"><thead><tr><th>تانل</th><th>آدرس</th><th>Ping</th><th>Jitter</th><th>Download</th><th>Upload</th><th>امتیاز</th><th>عملیات</th></tr></thead><tbody id="sp-tbody"><tr><td colspan="8" style="color:var(--muted)">برای شروع تست روی «شروع تست» کلیک کنید.</td></tr></tbody></table></div><div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="closeM()" data-t="close">بستن</button></div></div></div>
-<div class="md" id="m-inb"><div class="mc"><h3 id="inb-title" style="margin-top:0">پورت ورودی</h3><input type="hidden" id="in-id"><div class="fg"><label>عنوان</label><input id="in-n" placeholder="ورودی اصلی"></div><div class="row2"><div class="fg"><label>پورت</label><input id="in-p" type="number" placeholder="8443"></div><div class="fg"><label>MaxConn</label><input id="in-m" type="number" value="5000"></div></div><div class="row2"><div class="fg"><label>الگوریتم</label><select id="in-b"><option value="first">Failover (first)</option><option value="roundrobin">RoundRobin</option><option value="leastconn">LeastConn</option><option value="source">Source IP</option></select></div><div class="fg"><label>محدودیت هر IP (0=آزاد)</label><input id="in-iplim" type="number" value="0"></div></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeM()" data-t="cancel">لغو</button><button class="btn bp" onclick="saveInb()" data-t="save">ذخیره</button></div></div></div>
-<div class="md" id="m-srv"><div class="mc"><h3 id="srv-title" style="margin-top:0">تانل مقصد</h3><input type="hidden" id="sv-inb"><input type="hidden" id="sv-name"><div class="fg"><label>نام تانل</label><input id="sv-l"></div><div class="fg"><label>آدرس (IP:PORT)</label><input id="sv-a" dir="ltr"></div><div class="row3"><div class="fg"><label>MaxConn</label><input id="sv-m" type="number" value="3000"></div><div class="fg"><label>وزن (Weight)</label><input id="sv-w" type="number" value="100"></div><div class="fg"><label>نقش</label><select id="sv-b"><option value="0">Primary</option><option value="1">Backup</option></select></div></div><div class="row3"><div class="fg"><label>Inter</label><input id="sv-inter" dir="ltr" value="4s"></div><div class="fg"><label>Fall</label><input id="sv-fall" type="number" value="5"></div><div class="fg"><label>Rise</label><input id="sv-rise" type="number" value="2"></div></div><div class="fg"><label>Proxy Protocol</label><select id="sv-sp"><option value="off">Off</option><option value="v1">send-proxy (v1)</option><option value="v2">send-proxy-v2</option></select></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeM()" data-t="cancel">لغو</button><button class="btn bp" onclick="saveSrv()" data-t="save">ذخیره</button></div></div></div>
-<div class="md" id="m-logs"><div class="mc" style="max-width:740px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0" data-t="live_logs">لاگ زنده HAProxy</h3><button class="btn" onclick="openLogs()">Refresh</button></div><pre id="log-out" class="logbox"></pre><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeM()" data-t="close">بستن</button></div></div></div>
-<div class="md" id="m-raw"><div class="mc" style="max-width:740px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h3 style="margin:0">/etc/haproxy/haproxy.cfg</h3><button class="btn" onclick="testCfg()">تست سینتکس</button></div><textarea id="raw-txt" class="cfgbox" rows="16"></textarea><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px"><button class="btn" onclick="closeM()" data-t="close">بستن</button><button class="btn bp" onclick="saveRawCfg()">ذخیره و Reload</button></div></div></div>
-<div class="md" id="m-set"><div class="mc" style="max-width:520px"><h3 style="margin-top:0" data-t="settings_title">تنظیمات سیستم، امنیت و هشدار</h3><div class="row2"><div class="fg"><label>نام کاربری</label><input id="st-u"></div><div class="fg"><label>رمز عبور</label><input id="st-p" type="password"></div></div><div class="row2"><div class="fg"><label>پورت پنل</label><input id="st-port" type="number"></div><div class="fg"><label>مسیر مخفی</label><input id="st-path" dir="ltr"></div></div><div class="fg"><label>IP Whitelist (با کاما جدا کنید)</label><input id="st-wl" dir="ltr"></div><div class="row2"><div class="fg"><label>پورت ایجنت تست سرعت</label><input id="st-agport" type="number" value="9099"></div><div class="fg"><label>توکن ایجنت (اختیاری)</label><input id="st-agtok" dir="ltr"></div></div><hr style="border:none;border-top:1px solid var(--border);margin:12px 0"><div class="fg" style="display:flex;align-items:center;gap:8px"><input id="st-tgen" type="checkbox" style="width:auto"><label style="margin:0;color:#fff">هشدار قطعی روی تلگرام</label></div><div class="row2"><div class="fg"><label>Bot Token</label><input id="st-tgtok" dir="ltr"></div><div class="fg"><label>Chat ID</label><input id="st-tgcid" dir="ltr"></div></div><div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap"><button class="btn" onclick="testTg()">تست تلگرام</button><button class="btn" onclick="api('/api/action?act=clear_counters',null,'شمارنده‌ها صفر شد')">صفر کردن خطاها</button><a class="btn" href="/api/backup">دانلود بکاپ</a><label class="btn" style="margin:0;cursor:pointer">بازیابی بکاپ<input type="file" accept=".json" style="display:none" onchange="restoreBackup(this)"></label></div><div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="closeM()" data-t="close">بستن</button><button class="btn bp" onclick="saveSet()" data-t="save">ذخیره</button></div></div></div>
+:root {
+  --bg: #080a0f;
+  --bg-elev: #0e1118;
+  --card: #121621;
+  --card-hover: #161b29;
+  --surface: #0b0e15;
+  --border: rgba(255,255,255,0.08);
+  --border-strong: rgba(255,255,255,0.14);
+  --text: #f3f5f8;
+  --text-muted: #8b95a7;
+  --text-dim: #5e6778;
+  --primary: #3b82f6;
+  --primary-soft: rgba(59,130,246,0.14);
+  --emerald: #10b981;
+  --emerald-soft: rgba(16,185,129,0.13);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245,158,11,0.14);
+  --rose: #ef4444;
+  --rose-soft: rgba(239,68,68,0.14);
+  --violet: #8b5cf6;
+  --violet-soft: rgba(139,92,246,0.14);
+  --radius: 14px;
+  --radius-sm: 10px;
+  --shadow: 0 20px 50px rgba(0,0,0,0.45);
+  --font: system-ui, -apple-system, "Segoe UI", "Vazirmatn", "IRANSansX", Tahoma, Roboto, sans-serif;
+  --mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--bg); color: var(--text); font-family: var(--font); font-size: 14px; -webkit-font-smoothing: antialiased; }
+body {
+  background-image:
+    radial-gradient(900px 420px at 85% -10%, rgba(59,130,246,0.12), transparent 60%),
+    radial-gradient(700px 380px at 10% -5%, rgba(139,92,246,0.10), transparent 60%);
+  background-attachment: fixed;
+}
+a { color: var(--primary); text-decoration: none; }
+button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+.hidden { display: none !important; }
+.mono { font-family: var(--mono); direction: ltr; unicode-bidi: embed; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.22); }
+
+/* Login */
+.login-wrap {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.login-card {
+  width: 100%; max-width: 400px; background: rgba(18,22,33,0.88);
+  backdrop-filter: blur(18px); border: 1px solid var(--border-strong);
+  border-radius: 20px; padding: 34px 28px; box-shadow: var(--shadow);
+}
+.login-logo {
+  width: 48px; height: 48px; border-radius: 14px; margin: 0 auto 16px;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+  box-shadow: 0 10px 28px rgba(59,130,246,0.35);
+}
+.login-card h1 { text-align: center; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; }
+.login-card p.sub { text-align: center; color: var(--text-muted); font-size: 13px; margin: 6px 0 24px; }
+.login-err {
+  background: var(--rose-soft); border: 1px solid rgba(239,68,68,0.35); color: #fca5a5;
+  border-radius: 10px; padding: 10px 12px; font-size: 12.5px; margin-bottom: 14px;
+}
+.login-top-lang { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+
+/* App shell */
+.app { display: grid; grid-template-columns: 256px minmax(0, 1fr); min-height: 100vh; }
+.sidebar {
+  background: rgba(11,14,21,0.92); backdrop-filter: blur(16px);
+  border-inline-end: 1px solid var(--border);
+  display: flex; flex-direction: column; padding: 18px 14px; position: sticky; top: 0; height: 100vh;
+}
+.brand { display: flex; align-items: center; gap: 11px; padding: 4px 8px 18px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+.brand-icon {
+  width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0; display: grid; place-items: center;
+  background: linear-gradient(135deg, #2563eb, #7c3aed);
+}
+.brand-title { font-weight: 700; font-size: 14.5px; letter-spacing: -0.01em; line-height: 1.2; }
+.brand-ver { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-family: var(--mono); }
+
+.nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+.nav-btn {
+  display: flex; align-items: center; gap: 10px; width: 100%; border: 1px solid transparent;
+  background: transparent; color: var(--text-muted); padding: 10px 12px; border-radius: var(--radius-sm);
+  cursor: pointer; font-weight: 500; font-size: 13.5px; transition: all 0.15s ease; text-align: start;
+}
+.nav-btn svg { width: 18px; height: 18px; flex-shrink: 0; opacity: 0.85; }
+.nav-btn:hover { background: rgba(255,255,255,0.04); color: var(--text); }
+.nav-btn.active {
+  background: var(--primary-soft); color: #93c5fd; border-color: rgba(59,130,246,0.28);
+}
+.nav-badge {
+  margin-inline-start: auto; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px;
+  font-family: var(--mono); background: var(--rose-soft); color: #fca5a5; border: 1px solid rgba(239,68,68,0.3);
+}
+.nav-badge.ok { background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.28); }
+.nav-badge.warn { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245,158,11,0.3); }
+
+.sidebar-foot { border-top: 1px solid var(--border); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.hp-pill {
+  display: flex; align-items: center; gap: 8px; font-size: 12px; padding: 8px 10px;
+  border-radius: 10px; background: var(--card); border: 1px solid var(--border);
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot.up { background: var(--emerald); box-shadow: 0 0 10px var(--emerald); }
+.dot.down { background: var(--rose); box-shadow: 0 0 10px var(--rose); }
+.dot.warn { background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+
+/* Main */
+.main { display: flex; flex-direction: column; min-width: 0; }
+.topbar {
+  height: 62px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 0 24px; border-bottom: 1px solid var(--border);
+  background: rgba(8,10,15,0.72); backdrop-filter: blur(12px); position: sticky; top: 0; z-index: 20;
+}
+.topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.menu-toggle {
+  display: none; background: var(--card); border: 1px solid var(--border); border-radius: 9px;
+  width: 36px; height: 36px; align-items: center; justify-content: center; cursor: pointer;
+}
+.page-title { font-size: 16.5px; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.content { padding: 22px 24px 48px; max-width: 1460px; width: 100%; margin: 0 auto; }
+
+/* Controls & Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  border: 1px solid var(--border-strong); background: var(--card); color: var(--text);
+  padding: 8px 13px; border-radius: 10px; font-weight: 500; font-size: 13px; cursor: pointer;
+  transition: all 0.14s ease; white-space: nowrap;
+}
+.btn:hover { background: var(--card-hover); border-color: rgba(255,255,255,0.22); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn svg { width: 15px; height: 15px; }
+.btn-primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+.btn-primary:hover { background: #1d4ed8; }
+.btn-emerald { background: var(--emerald-soft); border-color: rgba(16,185,129,0.35); color: #6ee7b7; }
+.btn-emerald:hover { background: rgba(16,185,129,0.22); }
+.btn-amber { background: var(--amber-soft); border-color: rgba(245,158,11,0.35); color: #fcd34d; }
+.btn-danger { background: var(--rose-soft); border-color: rgba(239,68,68,0.35); color: #fca5a5; }
+.btn-danger:hover { background: rgba(239,68,68,0.24); }
+.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+.btn-ghost { background: transparent; border-color: var(--border); color: var(--text-muted); }
+
+/* Cards & Grids */
+.grid-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+.grid-chart { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(0, 1fr); gap: 14px; margin-bottom: 16px; }
+.grid-err-kpi { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+
+.card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 18px; transition: border-color 0.15s ease;
+}
+.card:hover { border-color: var(--border-strong); }
+.card-clickable { cursor: pointer; }
+.card-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; flex-wrap: wrap;
+}
+.card-title { font-size: 14px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+.card-sub { font-size: 12px; color: var(--text-muted); }
+
+.kpi-label { font-size: 12px; color: var(--text-muted); display: flex; align-items: center; justify-content: space-between; }
+.kpi-val { font-size: 25px; font-weight: 700; letter-spacing: -0.02em; margin-top: 8px; font-family: var(--mono); }
+.kpi-foot { font-size: 11.5px; color: var(--text-dim); margin-top: 6px; }
+.bar { height: 5px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+.bar > i { display: block; height: 100%; border-radius: 99px; background: var(--primary); transition: width 0.35s ease; }
+.bar.ok > i { background: var(--emerald); }
+.bar.warn > i { background: var(--amber); }
+.bar.err > i { background: var(--rose); }
+
+.mini-kpi { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 12px; padding: 12px 13px; }
+.mini-kpi .lbl { font-size: 11px; color: var(--text-muted); }
+.mini-kpi .val { font-size: 20px; font-weight: 700; font-family: var(--mono); margin-top: 4px; }
+.mini-kpi.bad { border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.06); }
+.mini-kpi.warn { border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.06); }
+.mini-kpi.ok { border-color: rgba(16,185,129,0.28); }
+
+/* Badges */
+.badge {
+  display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 99px;
+  font-size: 11.5px; font-weight: 600; border: 1px solid transparent; white-space: nowrap;
+}
+.badge.up { background: var(--emerald-soft); color: #6ee7b7; border-color: rgba(16,185,129,0.3); }
+.badge.down { background: var(--rose-soft); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+.badge.maint { background: var(--amber-soft); color: #fcd34d; border-color: rgba(245,158,11,0.35); }
+.badge.neutral { background: rgba(255,255,255,0.06); color: var(--text-muted); border-color: var(--border); }
+.badge.blue { background: var(--primary-soft); color: #93c5fd; border-color: rgba(59,130,246,0.3); }
+.badge.violet { background: var(--violet-soft); color: #c4b5fd; border-color: rgba(139,92,246,0.3); }
+
+/* Tables */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th, td { padding: 10px 12px; text-align: start; border-bottom: 1px solid var(--border); white-space: nowrap; }
+th { color: var(--text-muted); font-weight: 600; font-size: 11.5px; background: rgba(255,255,255,0.02); }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover { background: rgba(255,255,255,0.025); }
+td.num, th.num { font-family: var(--mono); text-align: center; }
+.val-err { color: #f87171; font-weight: 700; }
+.val-warn { color: #fbbf24; font-weight: 700; }
+.val-dim { color: var(--text-dim); }
+
+/* Diagnostic Cards */
+.finding {
+  border: 1px solid var(--border); border-inline-start-width: 3px; border-radius: 12px;
+  padding: 13px 15px; background: var(--bg-elev); margin-bottom: 10px;
+}
+.finding.critical { border-inline-start-color: var(--rose); background: rgba(239,68,68,0.05); }
+.finding.warning { border-inline-start-color: var(--amber); background: rgba(245,158,11,0.05); }
+.finding.info { border-inline-start-color: var(--primary); background: rgba(59,130,246,0.04); }
+.finding-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.finding-title { font-weight: 650; font-size: 13.5px; }
+.finding-desc { color: var(--text-muted); font-size: 12.5px; margin-top: 5px; line-height: 1.6; }
+.finding-fix {
+  margin-top: 8px; padding: 8px 10px; border-radius: 8px; font-size: 12px;
+  background: rgba(255,255,255,0.03); border: 1px dashed rgba(255,255,255,0.12); color: #cbd5e1;
+}
+
+/* Forms */
+.field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 13px; }
+.field label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+.input, select.input, textarea.input {
+  width: 100%; background: var(--surface); border: 1px solid var(--border-strong);
+  border-radius: 10px; padding: 9px 12px; outline: none; transition: border-color 0.15s;
+}
+.input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(59,130,246,0.18); }
+textarea.input { font-family: var(--mono); direction: ltr; text-align: left; resize: vertical; line-height: 1.5; }
+.form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.switch-row { display: flex; align-items: center; gap: 9px; font-size: 13px; cursor: pointer; margin-bottom: 10px; }
+.switch-row input { width: 16px; height: 16px; accent-color: var(--primary); }
+
+/* Terminal / Logs */
+.term {
+  background: #06080d; border: 1px solid var(--border); border-radius: 12px;
+  padding: 12px 14px; font-family: var(--mono); font-size: 12px; line-height: 1.65;
+  direction: ltr; text-align: left; max-height: 440px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+}
+.log-line { padding: 1px 6px; border-radius: 4px; }
+.log-line.crit { background: rgba(239,68,68,0.11); color: #fca5a5; }
+.log-line.warn { background: rgba(245,158,11,0.09); color: #fcd34d; }
+.log-line.ok { color: #6ee7b7; }
+.log-line.dim { color: #94a3b8; }
+
+/* Chart */
+.chart-box { width: 100%; height: 220px; position: relative; }
+.chart-box canvas { width: 100%; height: 100%; display: block; }
+.legend { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--text-muted); }
+.legend i { display: inline-block; width: 10px; height: 3px; border-radius: 99px; margin-inline-end: 5px; }
+
+/* Inbound cards */
+.inbound-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 16px; margin-bottom: 14px;
+}
+.inbound-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--border); margin-bottom: 12px; flex-wrap: wrap;
+}
+.inbound-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Modal */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.68); backdrop-filter: blur(6px);
+  display: flex; align-items: center; justify-content: center; z-index: 60; padding: 16px;
+}
+.modal {
+  width: 100%; max-width: 520px; background: var(--card); border: 1px solid var(--border-strong);
+  border-radius: 16px; padding: 20px 22px; box-shadow: var(--shadow); max-height: 92vh; overflow-y: auto;
+}
+.modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.modal-head h3 { font-size: 15.5px; font-weight: 700; }
+.modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+
+/* Toast */
+#toasts { position: fixed; bottom: 18px; inset-inline-end: 18px; display: flex; flex-direction: column; gap: 8px; z-index: 90; }
+.toast {
+  background: #171c2b; border: 1px solid var(--border-strong); color: var(--text);
+  padding: 11px 14px; border-radius: 12px; font-size: 13px; box-shadow: var(--shadow);
+  display: flex; align-items: center; gap: 9px; max-width: 360px; animation: fadeIn 0.2s ease;
+}
+.toast.ok { border-color: rgba(16,185,129,0.45); }
+.toast.err { border-color: rgba(239,68,68,0.5); }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* Code reference grid */
+.ref-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ref-item { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+.ref-code { font-family: var(--mono); font-weight: 700; font-size: 13px; color: #93c5fd; }
+.ref-desc { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+
+.toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.empty { text-align: center; padding: 32px 14px; color: var(--text-muted); font-size: 13px; }
+.spin { display: inline-block; width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.2); border-top-color: #fff; border-radius: 50%; animation: sp 0.7s linear infinite; }
+@keyframes sp { to { transform: rotate(360deg); } }
+
+/* Responsive */
+@media (max-width: 1180px) {
+  .grid-err-kpi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-chart { grid-template-columns: 1fr; }
+  .ref-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar {
+    position: fixed; inset-block: 0; inset-inline-start: 0; width: 256px; z-index: 50;
+    transform: translateX(100%); transition: transform 0.2s ease;
+  }
+  html[dir="ltr"] .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0) !important; box-shadow: var(--shadow); }
+  .menu-toggle { display: inline-flex; }
+  .grid-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-2, .grid-3, .form-row, .ref-grid { grid-template-columns: 1fr; }
+  .content { padding: 16px 14px 40px; }
+  .topbar { padding: 0 14px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="loginView" class="login-wrap hidden">
+  <div class="login-card">
+    <div class="login-top-lang">
+      <button class="btn btn-sm btn-ghost" onclick="toggleLang()" id="loginLangBtn">EN</button>
+    </div>
+    <div class="login-logo">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+      </svg>
+    </div>
+    <h1 data-i18n="app_title">مدیریت هوشمند HAProxy</h1>
+    <p class="sub" data-i18n="login_sub">برای دسترسی به داشبورد وارد شوید</p>
+    <div id="loginErr" class="login-err hidden"></div>
+    <form onsubmit="doLogin(event)">
+      <div class="field">
+        <label data-i18n="username">نام کاربری</label>
+        <input id="loginUser" class="input mono" autocomplete="username" required placeholder="admin">
+      </div>
+      <div class="field">
+        <label data-i18n="password">رمز عبور</label>
+        <input id="loginPass" type="password" class="input mono" autocomplete="current-password" required placeholder="••••••">
+      </div>
+      <button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%;margin-top:6px;padding:10px" data-i18n="login_btn">ورود به پنل</button>
+    </form>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="appView" class="app hidden">
+  <aside id="sidebar" class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">HAProxy Manager</div>
+        <div class="brand-ver" id="verText">v2.1.0</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span data-i18n="nav_dashboard">داشبورد</span>
+      </button>
+      <button class="nav-btn" data-tab="errors" onclick="switchTab('errors')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span data-i18n="nav_errors">خطاها و عیب‌یابی</span>
+        <span id="navErrBadge" class="nav-badge ok">0</span>
+      </button>
+      <button class="nav-btn" data-tab="tunnels" onclick="switchTab('tunnels')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5V12m0 0l-5.5 5m5.5-5l5.5 5"/></svg>
+        <span data-i18n="nav_tunnels">تانل‌ها و مسیرها</span>
+      </button>
+      <button class="nav-btn" data-tab="speedtest" onclick="switchTab('speedtest')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1117.32 0"/></svg>
+        <span data-i18n="nav_speedtest">تست سرعت واقعی</span>
+      </button>
+      <button class="nav-btn" data-tab="logs" onclick="switchTab('logs')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <span data-i18n="nav_logs">لاگ زنده</span>
+      </button>
+      <button class="nav-btn" data-tab="raw" onclick="switchTab('raw')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        <span data-i18n="nav_raw">کانفیگ خام و بکاپ</span>
+      </button>
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        <span data-i18n="nav_settings">تنظیمات و امنیت</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="hp-pill">
+        <span id="hpDot" class="dot up"></span>
+        <span id="hpStatusText">HAProxy Active</span>
+        <span id="uptimeText" class="mono" style="margin-inline-start:auto;color:var(--text-dim);font-size:11px">--</span>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button class="btn btn-sm btn-ghost" style="flex:1" onclick="toggleLang()" id="langBtn">EN</button>
+        <button class="btn btn-sm btn-danger" style="flex:1" onclick="doLogout()" data-i18n="logout">خروج</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="menu-toggle" onclick="toggleSidebar()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="page-title" id="pageTitle">داشبورد</div>
+      </div>
+      <div class="topbar-right">
+        <button class="btn btn-sm" onclick="doAction('test_config')" data-i18n="btn_test_cfg">تست کانفیگ</button>
+        <button class="btn btn-sm" onclick="doAction('restart_haproxy')" data-i18n="btn_restart">ری‌استارت</button>
+        <button class="btn btn-sm btn-primary" onclick="refreshAll()" data-i18n="btn_refresh">بروزرسانی</button>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- Dashboard -->
+      <section id="tab-dashboard">
+        <div class="grid-kpi">
+          <div class="card">
+            <div class="kpi-label"><span data-i18n="kpi_cpu">پردازنده (CPU)</span><span class="mono" id="kpiCores">--</span></div>
+            <div class="kpi-val" id="kpiCpu">--%</div>
+            <div class="kpi-foot mono" id="kpiLoad">load: --</div>
+            <div class="bar"><i id="barCpu" style="width:0%"></i></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label"><span data-i18n="kpi_ram">حافظه (RAM)</span><span class="mono" id="kpiRamPct">--%</span></div>
+            <div class="kpi-val" id="kpiRamUsed">--</div>
+            <div class="kpi-foot mono" id="kpiRamTot">--</div>
+            <div class="bar ok"><i id="barRam" style="width:0%"></i></div>
+          </div>
+          <div class="card">
+            <div class="kpi-label"><span data-i18n="kpi_sessions">اتصالات فعال</span><span class="badge up" id="kpiUpDown">0 UP</span></div>
+            <div class="kpi-val" id="kpiScur">0</div>
+            <div class="kpi-foot" id="kpiNetRate">RX: -- · TX: --</div>
+            <div class="bar ok"><i id="barSess" style="width:12%"></i></div>
+          </div>
+          <div class="card card-clickable" onclick="switchTab('errors')">
+            <div class="kpi-label"><span data-i18n="kpi_errors">خطاهای ثبت‌شده</span><span class="badge neutral" id="kpiErrBadge">—</span></div>
+            <div class="kpi-val" id="kpiErrors">0</div>
+            <div class="kpi-foot" data-i18n="kpi_errors_hint">برای مشاهده جزئیات و عیب‌یابی کلیک کنید</div>
+            <div class="bar ok" id="barErrWrap"><i id="barErr" style="width:0%"></i></div>
+          </div>
+        </div>
+
+        <div class="grid-chart">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title" data-i18n="chart_title">نمودار زنده ترافیک شبکه</div>
+                <div class="card-sub" data-i18n="chart_sub">نرخ لحظه‌ای دریافت (RX) و ارسال (TX)</div>
+              </div>
+              <div class="legend">
+                <span><i style="background:#3b82f6"></i>RX</span>
+                <span><i style="background:#10b981"></i>TX</span>
+              </div>
+            </div>
+            <div class="chart-box"><canvas id="trafficCanvas"></canvas></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title" data-i18n="quick_actions">اقدامات سریع</div>
+            </div>
+            <div style="display:grid;gap:9px">
+              <button class="btn" style="justify-content:flex-start" onclick="switchTab('errors')" data-i18n="qa_errors">بررسی مرکز خطاها و عیب‌یابی</button>
+              <button class="btn" style="justify-content:flex-start" onclick="openInboundModal()" data-i18n="qa_add_inb">افزودن اینباند جدید</button>
+              <button class="btn" style="justify-content:flex-start" onclick="switchTab('speedtest')" data-i18n="qa_speed">تست سرعت واقعی تانل‌ها</button>
+              <button class="btn" style="justify-content:flex-start" onclick="doAction('clear_counters')" data-i18n="qa_clear">صفر کردن شمارنده‌ها (Clear Counters)</button>
+              <button class="btn" style="justify-content:flex-start" onclick="doAction('reload_haproxy')" data-i18n="qa_reload">Reload بدون قطعی HAProxy</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title" data-i18n="dash_summary">وضعیت سریع تانل‌ها و سرورها</div>
+            <button class="btn btn-sm" onclick="switchTab('tunnels')" data-i18n="manage_all">مدیریت کامل</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="col_inbound">اینباند</th>
+                  <th data-i18n="col_server">سرور</th>
+                  <th data-i18n="col_status">وضعیت</th>
+                  <th class="num" data-i18n="col_ping">پینگ</th>
+                  <th class="num" data-i18n="col_conn">اتصال (cur/max)</th>
+                  <th class="num" data-i18n="col_traffic">ترافیک (IN / OUT)</th>
+                  <th class="num" data-i18n="col_err">خطا</th>
+                </tr>
+              </thead>
+              <tbody id="dashTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Errors & Diagnostics -->
+      <section id="tab-errors" class="hidden">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">
+            <div>
+              <div class="card-title" data-i18n="err_center_title">مرکز خطاها و عیب‌یابی خودکار</div>
+              <div class="card-sub" id="errUpdatedAt">—</div>
+            </div>
+            <div class="toolbar">
+              <button class="btn btn-sm btn-amber" onclick="doAction('clear_counters', null, null, loadErrors)" data-i18n="qa_clear">صفر کردن شمارنده‌ها</button>
+              <button class="btn btn-sm btn-primary" onclick="loadErrors()" data-i18n="btn_refresh">بروزرسانی</button>
+            </div>
+          </div>
+
+          <div class="grid-err-kpi">
+            <div class="mini-kpi" id="mkEcon"><div class="lbl">Connection (econ)</div><div class="val" id="evEcon">0</div></div>
+            <div class="mini-kpi" id="mkEresp"><div class="lbl">Response (eresp)</div><div class="val" id="evEresp">0</div></div>
+            <div class="mini-kpi" id="mkEreq"><div class="lbl">Request (ereq)</div><div class="val" id="evEreq">0</div></div>
+            <div class="mini-kpi" id="mkWretr"><div class="lbl">Retries (wretr/red)</div><div class="val" id="evWretr">0</div></div>
+            <div class="mini-kpi" id="mkChk"><div class="lbl">Check Fail (chkfail)</div><div class="val" id="evChk">0</div></div>
+            <div class="mini-kpi" id="mkAbrt"><div class="lbl">Aborts (cli / srv)</div><div class="val" id="evAbrt">0</div></div>
+          </div>
+
+          <div class="toolbar">
+            <span class="badge neutral" id="errSockBadge">Admin Socket: —</span>
+            <span class="badge neutral" id="errCfgBadge">Config Check: —</span>
+            <span class="badge neutral" id="errProtoBadge">show errors: 0</span>
+            <span class="badge neutral" id="errDownBadge">DOWN: 0</span>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">
+            <div class="card-title" data-i18n="err_findings_title">تحلیل هوشمند خطاها و پیشنهاد رفع</div>
+            <span class="badge blue" id="findingsCount">0</span>
+          </div>
+          <div id="findingsList"></div>
+        </div>
+
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">
+            <div class="card-title" data-i18n="err_matrix_title">ماتریس خطای تمام نودها (show stat)</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Proxy</th>
+                  <th>Node</th>
+                  <th data-i18n="col_status">وضعیت</th>
+                  <th class="num">econ</th>
+                  <th class="num">eresp</th>
+                  <th class="num">ereq</th>
+                  <th class="num">wretr</th>
+                  <th class="num">wredis</th>
+                  <th class="num">chkfail</th>
+                  <th class="num">chkdown</th>
+                  <th class="num">cli_abrt</th>
+                  <th class="num">srv_abrt</th>
+                  <th class="num">last_chk</th>
+                </tr>
+              </thead>
+              <tbody id="errMatrixBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title" data-i18n="err_proto_dump">خروجی خام show errors</div>
+              <button class="btn btn-sm" onclick="copyText(document.getElementById('showErrorsPre').textContent)" data-i18n="btn_copy">کپی</button>
+            </div>
+            <div class="term" id="showErrorsPre">—</div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title" data-i18n="err_logs_title">خطوط خطا و هشدار در journalctl</div>
+              <input id="errLogSearch" class="input" style="max-width:180px;padding:5px 9px;font-size:12px" placeholder="Search..." oninput="renderErrorLogs()">
+            </div>
+            <div class="term" id="errLogsBox">—</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title" data-i18n="err_ref_title">راهنمای کدهای قطع اتصال HAProxy (Termination Flags)</div>
+          </div>
+          <div class="ref-grid" id="termRefGrid"></div>
+        </div>
+      </section>
+
+      <!-- Tunnels & Inbounds -->
+      <section id="tab-tunnels" class="hidden">
+        <div class="card-head" style="margin-bottom:14px">
+          <div>
+            <div style="font-size:15px;font-weight:700" data-i18n="tunnels_head">اینباندها و سرورهای مقصد</div>
+            <div class="card-sub" data-i18n="tunnels_sub">تنظیم وزن، Failover، Proxy Protocol و محدودیت IP</div>
+          </div>
+          <button class="btn btn-primary" onclick="openInboundModal()" data-i18n="qa_add_inb">+ افزودن اینباند</button>
+        </div>
+        <div id="inboundsList"></div>
+      </section>
+
+      <!-- Speedtest -->
+      <section id="tab-speedtest" class="hidden">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">
+            <div>
+              <div class="card-title" data-i18n="st_title">تست سرعت واقعی روی مسیر تانل‌ها</div>
+              <div class="card-sub" data-i18n="st_sub">نیازمند نصب agent.sh روی سرور مقصد (پورت پیش‌فرض 9099)</div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label data-i18n="st_addr">آدرس سرور مقصد (IP یا Host)</label>
+              <input id="stAddr" class="input mono" list="stAddrList" placeholder="1.2.3.4">
+              <datalist id="stAddrList"></datalist>
+            </div>
+            <div class="field">
+              <label data-i18n="st_size">حجم بسته تست (MB)</label>
+              <select id="stMb" class="input mono">
+                <option value="5">5 MB</option>
+                <option value="10" selected>10 MB</option>
+                <option value="20">20 MB</option>
+                <option value="50">50 MB</option>
+              </select>
+            </div>
+          </div>
+          <button id="stRunBtn" class="btn btn-primary" onclick="runSpeedtest()" data-i18n="st_run">شروع تست سرعت</button>
+        </div>
+
+        <div class="grid-kpi" id="stResultCards">
+          <div class="card"><div class="kpi-label">Download</div><div class="kpi-val" id="stDl">—</div><div class="kpi-foot">Mbps</div></div>
+          <div class="card"><div class="kpi-label">Upload</div><div class="kpi-val" id="stUl">—</div><div class="kpi-foot">Mbps</div></div>
+          <div class="card"><div class="kpi-label">Ping</div><div class="kpi-val" id="stPing">—</div><div class="kpi-foot">ms</div></div>
+          <div class="card"><div class="kpi-label">Jitter</div><div class="kpi-val" id="stJitter">—</div><div class="kpi-foot">ms</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title" data-i18n="st_hist">تاریخچه و مقایسه مسیرها</div>
+            <button class="btn btn-sm btn-ghost" onclick="clearStHistory()" data-i18n="btn_clear">پاک کردن</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th data-i18n="col_server">سرور</th>
+                  <th class="num">Download</th>
+                  <th class="num">Upload</th>
+                  <th class="num">Ping</th>
+                  <th class="num">Jitter</th>
+                  <th class="num">Score</th>
+                  <th data-i18n="col_rec">پیشنهاد</th>
+                </tr>
+              </thead>
+              <tbody id="stHistBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Live Logs -->
+      <section id="tab-logs" class="hidden">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title" data-i18n="nav_logs">لاگ زنده HAProxy</div>
+            <div class="toolbar">
+              <input id="logSearch" class="input" style="max-width:200px;padding:6px 10px;font-size:12px" placeholder="Filter..." oninput="renderLogs()">
+              <select id="logLevel" class="input" style="max-width:130px;padding:6px 10px;font-size:12px" onchange="renderLogs()">
+                <option value="ALL">ALL</option>
+                <option value="ERR">ERR / DOWN</option>
+                <option value="WARN">WARNING</option>
+                <option value="UP">UP / OK</option>
+              </select>
+              <select id="logLines" class="input mono" style="max-width:95px;padding:6px 10px;font-size:12px" onchange="loadLogs()">
+                <option value="100">100</option>
+                <option value="200" selected>200</option>
+                <option value="500">500</option>
+              </select>
+              <button class="btn btn-sm" onclick="copyText(rawLogText)" data-i18n="btn_copy">کپی</button>
+              <button class="btn btn-sm btn-primary" onclick="loadLogs()" data-i18n="btn_refresh">بروزرسانی</button>
+            </div>
+          </div>
+          <div class="term" id="logsBox" style="max-height:560px">—</div>
+        </div>
+      </section>
+
+      <!-- Raw Config & Backup -->
+      <section id="tab-raw" class="hidden">
+        <div class="card" style="margin-bottom:16px">
+          <div class="card-head">
+            <div>
+              <div class="card-title">/etc/haproxy/haproxy.cfg</div>
+              <div class="card-sub" id="rawCfgStatus">—</div>
+            </div>
+            <div class="toolbar">
+              <button class="btn btn-sm" onclick="loadRawCfg()" data-i18n="btn_refresh">بارگذاری مجدد</button>
+              <button class="btn btn-sm btn-primary" onclick="saveRawCfg()" data-i18n="btn_save_apply">اعتبارسنجی و ذخیره</button>
+            </div>
+          </div>
+          <textarea id="rawCfgArea" class="input" rows="20" spellcheck="false"></textarea>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title" data-i18n="backup_title">بکاپ و بازیابی تنظیمات پنل (config.json)</div>
+          </div>
+          <div class="toolbar">
+            <a class="btn btn-emerald" href="/api/backup" target="_blank" data-i18n="btn_dl_backup">دانلود فایل بکاپ JSON</a>
+            <label class="btn" style="cursor:pointer">
+              <span data-i18n="btn_restore_backup">آپلود و بازیابی بکاپ</span>
+              <input type="file" accept=".json,application/json" style="display:none" onchange="restoreBackup(event)">
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Settings & Security -->
+      <section id="tab-settings" class="hidden">
+        <form onsubmit="saveSettings(event)">
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><div class="card-title" data-i18n="set_sec">دسترسی و امنیت پنل</div></div>
+              <div class="form-row">
+                <div class="field">
+                  <label data-i18n="set_port">پورت پنل</label>
+                  <input id="setPort" type="number" class="input mono" min="1" max="65535" required>
+                </div>
+                <div class="field">
+                  <label data-i18n="set_secret">مسیر مخفی (Secret Path)</label>
+                  <input id="setSecret" class="input mono" placeholder="my-secret-path">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label data-i18n="username">نام کاربری ادمین</label>
+                  <input id="setUser" class="input mono">
+                </div>
+                <div class="field">
+                  <label data-i18n="set_newpass">رمز عبور جدید (خالی = بدون تغییر)</label>
+                  <input id="setPass" type="password" class="input mono" placeholder="••••••••">
+                </div>
+              </div>
+              <div class="field">
+                <label data-i18n="set_wl">لیست سفید IP (با کاما یا خط جدید جدا کنید؛ خالی = همه مجاز)</label>
+                <textarea id="setWhitelist" class="input" rows="3" placeholder="1.2.3.4&#10;5.6.7.0/24"></textarea>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div class="card-title" data-i18n="set_tg">هشدار تلگرام و ایجنت تست سرعت</div>
+                <button type="button" class="btn btn-sm" onclick="doAction('test_tg')" data-i18n="btn_test_tg">ارسال پیام تست</button>
+              </div>
+              <label class="switch-row">
+                <input id="setTgEnabled" type="checkbox">
+                <span data-i18n="set_tg_en">فعال‌سازی اعلان قطع/وصل تانل در تلگرام</span>
+              </label>
+              <div class="field">
+                <label>Bot Token</label>
+                <input id="setTgToken" class="input mono" placeholder="123456:ABC...">
+              </div>
+              <div class="field">
+                <label>Chat ID</label>
+                <input id="setTgChat" class="input mono" placeholder="123456789">
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label data-i18n="set_agent_port">پورت ایجنت تست سرعت</label>
+                  <input id="setAgentPort" type="number" class="input mono" min="1" max="65535">
+                </div>
+                <div class="field">
+                  <label data-i18n="set_agent_tok">توکن ایجنت (X-Token)</label>
+                  <input id="setAgentToken" class="input mono" placeholder="optional-secret">
+                </div>
+              </div>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary" data-i18n="btn_save_settings">ذخیره تنظیمات</button>
+        </form>
+      </section>
+    </main>
+  </div>
+</div>
+
+<!-- Modal Root -->
+<div id="modalRoot" class="modal-backdrop hidden" onclick="if(event.target===this) closeModal()">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<div id="toasts"></div>
+
 <script>
-const I18N={fa:{add_port:"+ پورت جدید",speedtest:"تست سرعت واقعی",restart:"ری‌استارت",logs:"لاگ",raw_cfg:"کانفیگ خام",settings:"تنظیمات",logout:"خروج",online_users:"کل کاربران آنلاین",active_conns:"اتصالات هم‌زمان فعال",cpu:"پردازنده (CPU)",ram:"حافظه رم (RAM)",net_speed:"سرعت شبکه (DL / UL)",refresh_2s:"بروزرسانی هر ۲ ثانیه",live_chart:"نمودار زنده ترافیک شبکه (Mbps)",speed_title:"تست سرعت واقعی تانل‌ها و انتخاب بهترین مسیر",start_test:"شروع تست",close:"بستن",cancel:"لغو",save:"ذخیره",live_logs:"لاگ زنده HAProxy",settings_title:"تنظیمات سیستم، امنیت و هشدار"},en:{add_port:"+ New Inbound",speedtest:"Real Speedtest",restart:"Restart",logs:"Logs",raw_cfg:"Raw Config",settings:"Settings",logout:"Logout",online_users:"Online Users",active_conns:"Concurrent connections",cpu:"CPU Usage",ram:"RAM Usage",net_speed:"Network (DL / UL)",refresh_2s:"Updates every 2s",live_chart:"Live Network Traffic (Mbps)",speed_title:"Real Tunnel Speedtest & Best Route Advisor",start_test:"Run Test",close:"Close",cancel:"Cancel",save:"Save",live_logs:"HAProxy Live Logs",settings_title:"System, Security & Alert Settings"}};
-let lang=localStorage.getItem("hp_lang")||"fa",lastNet=null,curCfg=null,dlHist=Array(30).fill(0),ulHist=Array(30).fill(0);
-function applyLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==="fa"?"rtl":"ltr";document.getElementById("lang-btn").innerText=lang==="fa"?"EN":"FA";document.querySelectorAll("[data-t]").forEach(e=>{const k=e.getAttribute("data-t");if(I18N[lang][k])e.innerText=I18N[lang][k]})}
-function toggleLang(){lang=lang==="fa"?"en":"fa";localStorage.setItem("hp_lang",lang);applyLang();upd()}
-function toast(m,err=false){const t=document.getElementById("toast");t.innerText=m;t.style.borderColor=err?"#ef4444":"#22c55e";t.style.display="block";clearTimeout(window._tt);window._tt=setTimeout(()=>t.style.display="none",3000)}
-function openM(i){document.getElementById(i).style.display="flex"}
-function closeM(){document.querySelectorAll(".md").forEach(m=>m.style.display="none")}
-async function api(u,b=null,ok="OK"){const r=await fetch(u,b?{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}:{});if(r.status===401){location.reload();return null}if(!r.ok){toast(await r.text(),true);return null}if(ok)toast(ok);upd();return r}
-function openInbModal(i=null){document.getElementById("in-id").value=i?i.id:"";document.getElementById("in-n").value=i?i.name:"";document.getElementById("in-p").value=i?i.port:"";document.getElementById("in-m").value=i?i.maxconn:5000;document.getElementById("in-b").value=i?i.balance:"first";document.getElementById("in-iplim").value=i?(i.ip_limit||0):0;openM("m-inb")}
-function saveInb(){const id=document.getElementById("in-id").value,name=document.getElementById("in-n").value||"Inbound",port=parseInt(document.getElementById("in-p").value),maxconn=parseInt(document.getElementById("in-m").value)||5000,balance=document.getElementById("in-b").value,ip_limit=parseInt(document.getElementById("in-iplim").value)||0;if(!port)return toast("Port required",true);closeM();api("/api/manage",{action:id?"edit_inbound":"add_inbound",id,name,port,maxconn,balance,ip_limit},"Saved")}
-function delInb(id){if(confirm("Delete inbound?"))api("/api/manage",{action:"del_inbound",id},"Deleted")}
-function openSrvModal(inbId,s=null){document.getElementById("sv-inb").value=inbId;document.getElementById("sv-name").value=s?s.name:"";document.getElementById("sv-l").value=s?s.label:"";document.getElementById("sv-a").value=s?s.addr:"";document.getElementById("sv-m").value=s?s.maxconn:3000;document.getElementById("sv-w").value=s?(s.weight||100):100;document.getElementById("sv-b").value=s?(s.backup?"1":"0"):"0";document.getElementById("sv-inter").value=s?(s.inter||"4s"):"4s";document.getElementById("sv-fall").value=s?(s.fall||5):5;document.getElementById("sv-rise").value=s?(s.rise||2):2;document.getElementById("sv-sp").value=s?(s.send_proxy||"off"):"off";openM("m-srv")}
-function saveSrv(){const inb_id=document.getElementById("sv-inb").value,name=document.getElementById("sv-name").value,label=document.getElementById("sv-l").value||"Tunnel",addr=document.getElementById("sv-a").value.trim(),maxconn=parseInt(document.getElementById("sv-m").value)||3000,weight=parseInt(document.getElementById("sv-w").value)||100,backup=document.getElementById("sv-b").value==="1",inter=document.getElementById("sv-inter").value.trim()||"4s",fall=parseInt(document.getElementById("sv-fall").value)||5,rise=parseInt(document.getElementById("sv-rise").value)||2,send_proxy=document.getElementById("sv-sp").value;if(!addr.includes(":"))return toast("Invalid IP:PORT",true);closeM();api("/api/manage",{action:name?"edit_server":"add_server",inb_id,name,label,addr,maxconn,weight,backup,inter,fall,rise,send_proxy},"Saved")}
-function delSrv(i,n){if(confirm("Delete tunnel?"))api("/api/manage",{action:"del_server",inb_id:i,name:n},"Deleted")}
-function promotePrimary(i,n){api("/api/manage",{action:"promote_primary",inb_id:i,name:n},"Primary updated!")}
-function restartHAProxy(){if(confirm("Restart HAProxy?"))api("/api/action?act=restart_haproxy",null,"HAProxy restarted")}
-async function testCfg(){const r=await fetch("/api/action?act=test_config");const d=await r.json();toast(d.ok?"Config valid":d.msg,!d.ok)}
-async function openLogs(){openM("m-logs");const r=await fetch("/api/logs");const d=await r.json();document.getElementById("log-out").innerText=d.logs}
-async function openRawCfg(){openM("m-raw");const r=await fetch("/api/raw_cfg");const d=await r.json();document.getElementById("raw-txt").value=d.content}
-async function saveRawCfg(){await api("/api/raw_cfg",{content:document.getElementById("raw-txt").value},"Config reloaded");closeM()}
-function openSpeedModal(pre=null){if(!curCfg)return;const sel=document.getElementById("sp-inb");sel.innerHTML=`<option value="ALL">${lang==="fa"?"همه پورت‌ها":"All Inbounds"}</option>`+curCfg.inbounds.map(i=>`<option value="${i.id}">${i.name} (${i.port})</option>`).join("");if(pre)sel.value=pre;document.getElementById("sp-status").innerText="";openM("m-speed")}
-async function runAllSpeedtests(){if(!curCfg)return;const selId=document.getElementById("sp-inb").value,mb=parseInt(document.getElementById("sp-mb").value)||5,targets=[];for(const i of curCfg.inbounds){if(selId!=="ALL"&&i.id!==selId)continue;for(const s of i.servers)targets.push({inb:i,sv:s})}if(!targets.length)return toast("No tunnels",true);const btn=document.getElementById("sp-run-btn"),st=document.getElementById("sp-status"),tb=document.getElementById("sp-tbody");btn.disabled=true;tb.innerHTML="";const res=[];for(let k=0;k<targets.length;k++){const {inb,sv}=targets[k];st.innerText=`[${k+1}/${targets.length}] Testing ${sv.label} (${sv.addr})...`;const r=await fetch("/api/speedtest",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({addr:sv.addr,mb})});res.push({inb,sv,res:await r.json()});renderSpeed(res,false)}btn.disabled=false;st.innerText=lang==="fa"?"تست سرعت تکمیل شد:":"Speedtest completed:";renderSpeed(res,true)}
-function renderSpeed(arr,done){const tb=document.getElementById("sp-tbody"),sorted=[...arr].sort((a,b)=>(b.res.score||0)-(a.res.score||0)),best=sorted.length&&sorted[0].res.ok?sorted[0].res.score:-1;tb.innerHTML=sorted.map((x,i)=>{const {inb,sv,res}=x,win=done&&i===0&&best>0,dl=res.agent_ok?`<strong>${res.dl_mbps}</strong> Mbps`:`<span style="color:var(--muted)">No Agent</span>`,ul=res.agent_ok?`<strong>${res.ul_mbps}</strong> Mbps`:`<span style="color:var(--muted)">No Agent</span>`,bg=win?`<span class="bg bu">🏆 ${lang==="fa"?"پیشنهاد برتر":"Best"}</span>`:`<span class="pill">#${i+1}</span>`,btn=res.ok?`<button class="btn bs" style="padding:4px 8px;font-size:11px" onclick="promotePrimary('${inb.id}','${sv.name}')">${lang==="fa"?"تنظیم اصلی":"Set Primary"}</button>`:"—";return `<tr class="${win?"win-row":""}"><td>${bg} <strong>${sv.label}</strong></td><td dir="ltr">${sv.addr}</td><td dir="ltr">${res.ping>=0?res.ping+" ms":"Timeout"}</td><td dir="ltr">${res.jitter>=0?res.jitter+" ms":"—"}</td><td dir="ltr">${dl}</td><td dir="ltr">${ul}</td><td><strong>${res.score||0}</strong></td><td>${btn}</td></tr>`}).join("")}
-function openSet(){if(!curCfg)return;document.getElementById("st-u").value=curCfg.auth.user||"";document.getElementById("st-p").value=curCfg.auth.pass||"";document.getElementById("st-port").value=curCfg.panel_port||8090;document.getElementById("st-path").value=curCfg.secret_path||"";document.getElementById("st-wl").value=curCfg.ip_whitelist||"";document.getElementById("st-agport").value=curCfg.agent_port||9099;document.getElementById("st-agtok").value=curCfg.agent_token||"";const ta=curCfg.telegram_alert||{};document.getElementById("st-tgen").checked=!!ta.enabled;document.getElementById("st-tgtok").value=ta.bot_token||"";document.getElementById("st-tgcid").value=ta.chat_id||"";openM("m-set")}
-async function saveSet(){const p={action:"save_settings",user:document.getElementById("st-u").value.trim(),pass:document.getElementById("st-p").value.trim(),panel_port:parseInt(document.getElementById("st-port").value)||8090,secret_path:document.getElementById("st-path").value.trim(),ip_whitelist:document.getElementById("st-wl").value.trim(),agent_port:parseInt(document.getElementById("st-agport").value)||9099,agent_token:document.getElementById("st-agtok").value.trim(),tg_enabled:document.getElementById("st-tgen").checked,tg_token:document.getElementById("st-tgtok").value.trim(),tg_chat_id:document.getElementById("st-tgcid").value.trim()};const r=await fetch("/api/manage",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(p)});if(!r.ok)return toast(await r.text(),true);const d=await r.json();closeM();toast("Saved");if(d.restart)setTimeout(()=>{location.href=`${location.protocol}//${location.hostname}:${d.port}/${d.secret_path}`},1800)}
-async function testTg(){const r=await fetch("/api/action?act=test_tg");const d=await r.json();toast(d.ok?"Sent!":d.msg,!d.ok)}
-function restoreBackup(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=async()=>{try{await api("/api/manage",{action:"restore_backup",data:JSON.parse(rd.result)},"Restored");closeM()}catch(e){toast("Invalid JSON",true)}};rd.readAsText(f)}
-async function logout(){await fetch("/api/logout",{method:"POST"});location.reload()}
-function drawChart(){const m=Math.max(5,...dlHist,...ulHist),pts=a=>a.map((v,i)=>`${(i*600)/29},${81-(v/m)*73}`).join(" ");document.getElementById("dl-line").setAttribute("points",pts(dlHist));document.getElementById("ul-line").setAttribute("points",pts(ulHist))}
-async function upd(){try{const r=await fetch("/api/stats");if(r.status===401){location.reload();return}const d=await r.json();curCfg=d.cfg;const s=d.sys,l=d.live,pings=d.pings||{};document.getElementById("ha-dot").className="dot"+(s.haproxy_active?"":" off");document.getElementById("up-meta").innerText=(lang==="fa"?"آپتایم: ":"Uptime: ")+s.uptime;document.getElementById("cv").innerText=s.cpu_pct+"%";document.getElementById("cb").style.width=s.cpu_pct+"%";document.getElementById("rv").innerText=s.ram_pct+"%";document.getElementById("rb").style.width=s.ram_pct+"%";const now=Date.now();if(lastNet){const dt=(now-lastNet.t)/1000,rx=Math.max(0,((s.rx-lastNet.rx)*8)/(dt*1e6)),tx=Math.max(0,((s.tx-lastNet.tx)*8)/(dt*1e6));document.getElementById("ns").innerText=rx.toFixed(1)+" / "+tx.toFixed(1)+" Mbps";dlHist.push(rx);dlHist.shift();ulHist.push(tx);ulHist.shift();drawChart()}lastNet={rx:s.rx,tx:s.tx,t:now};let tu=0,act=0,h="";for(const i of curCfg.inbounds){const fe=l[i.id+":FRONTEND"]||{scur:0};tu+=fe.scur;const be="be_"+i.id;let sh="";const ij=JSON.stringify(i).replace(/'/g,"&#39;");for(const s of i.servers){const st=l[be+":"+s.name]||{scur:0,slim:s.maxconn,bin:0,bout:0,econ:0,status:"WAIT"},up=st.status.startsWith("UP"),mt=st.status.includes("MAINT"),bc=mt?"bm":(up?"bu":"bdown");if(up)act++;const ms=pings[s.addr],pt=ms===undefined?"...":(ms<0?"Timeout":ms+"ms"),pc=ms<0?"ping-bad":(ms<120?"ping-ok":"ping-mid"),sj=JSON.stringify(s).replace(/'/g,"&#39;");sh+=`<div class="sc"><div style="display:flex;justify-content:space-between;align-items:center"><strong>${s.label}</strong><div style="display:flex;gap:5px"><span class="pill ${pc}" style="direction:ltr">${pt}</span><span class="bg ${bc}">${st.status}</span></div></div><div style="font-size:11px;color:var(--muted);direction:ltr;text-align:right">${s.addr} · <span class="pill">${s.backup?"Backup":"Primary"}</span> <span class="pill">W:${s.weight||100}</span></div><div style="font-size:24px;font-weight:bold;margin:2px 0">${st.scur} <span style="font-size:11px;color:var(--muted)">/ ${st.slim}</span></div><div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);border-top:1px solid #262634;padding-top:6px"><span>${st.bin}/${st.bout} GB</span><span>${lang==="fa"?"خطا: ":"Err: "}${st.econ}</span></div><div style="display:flex;gap:6px;margin-top:4px">${mt?`<button class="btn bs" style="flex:1;padding:6px" onclick="api('/api/action?act=enable&be=${be}&sv=${s.name}',null,'Enabled')">${lang==="fa"?"فعال":"Enable"}</button>`:`<button class="btn" style="flex:1;padding:6px" onclick="api('/api/action?act=disable&be=${be}&sv=${s.name}',null,'Paused')">${lang==="fa"?"توقف":"Pause"}</button>`}<button class="btn" style="padding:6px 9px" onclick='openSrvModal("${i.id}",${sj})'>${lang==="fa"?"ویرایش":"Edit"}</button><button class="btn bd" style="padding:6px 9px" onclick="delSrv('${i.id}','${s.name}')">${lang==="fa"?"حذف":"Del"}</button></div></div>`}h+=`<div class="ib"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:14px;flex-wrap:wrap;gap:8px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><strong>${i.name}</strong><span class="pill">${lang==="fa"?"پورت: ":"Port: "}${i.port}</span><span class="pill">${i.balance}</span><span style="font-size:12px;color:var(--muted)">${lang==="fa"?"آنلاین: ":"Online: "}<strong style="color:var(--green)">${fe.scur}</strong>/${i.maxconn}</span></div><div style="display:flex;gap:6px"><button class="btn bspeed" onclick="openSpeedModal('${i.id}')">${lang==="fa"?"تست سرعت":"Speedtest"}</button><button class="btn bp" onclick="openSrvModal('${i.id}')">+ ${lang==="fa"?"تانل":"Tunnel"}</button><button class="btn" onclick='openInbModal(${ij})'>${lang==="fa"?"ویرایش":"Edit"}</button><button class="btn bd" onclick="delInb('${i.id}')">${lang==="fa"?"حذف":"Del"}</button></div></div><div class="g2">${sh}</div></div>`}document.getElementById("tu").innerText=tu;document.getElementById("srv-meta").innerText=(lang==="fa"?"تانل فعال: ":"Active: ")+act;document.getElementById("ic").innerHTML=h}catch(e){}}
-applyLang();upd();setInterval(upd,2000);
-</script></body></html>
+const I18N = {
+  fa: {
+    app_title: "مدیریت هوشمند HAProxy",
+    login_sub: "برای دسترسی به داشبورد وارد شوید",
+    username: "نام کاربری",
+    password: "رمز عبور",
+    login_btn: "ورود به پنل",
+    logout: "خروج",
+    nav_dashboard: "داشبورد",
+    nav_errors: "خطاها و عیب‌یابی",
+    nav_tunnels: "تانل‌ها و مسیرها",
+    nav_speedtest: "تست سرعت واقعی",
+    nav_logs: "لاگ زنده",
+    nav_raw: "کانفیگ خام و بکاپ",
+    nav_settings: "تنظیمات و امنیت",
+    btn_test_cfg: "تست کانفیگ",
+    btn_restart: "ری‌استارت",
+    btn_refresh: "بروزرسانی",
+    btn_copy: "کپی",
+    btn_clear: "پاک کردن",
+    btn_save_apply: "اعتبارسنجی و ذخیره",
+    btn_save_settings: "ذخیره تنظیمات",
+    btn_dl_backup: "دانلود فایل بکاپ JSON",
+    btn_restore_backup: "آپلود و بازیابی بکاپ",
+    btn_test_tg: "ارسال پیام تست",
+    kpi_cpu: "پردازنده (CPU)",
+    kpi_ram: "حافظه (RAM)",
+    kpi_sessions: "اتصالات فعال",
+    kpi_errors: "خطاهای ثبت‌شده",
+    kpi_errors_hint: "برای مشاهده جزئیات و عیب‌یابی کلیک کنید",
+    chart_title: "نمودار زنده ترافیک شبکه",
+    chart_sub: "نرخ لحظه‌ای دریافت (RX) و ارسال (TX)",
+    quick_actions: "اقدامات سریع",
+    qa_errors: "بررسی مرکز خطاها و عیب‌یابی",
+    qa_add_inb: "+ افزودن اینباند جدید",
+    qa_speed: "تست سرعت واقعی تانل‌ها",
+    qa_clear: "صفر کردن شمارنده‌ها",
+    qa_reload: "Reload بدون قطعی HAProxy",
+    dash_summary: "وضعیت سریع تانل‌ها و سرورها",
+    manage_all: "مدیریت کامل",
+    col_inbound: "اینباند",
+    col_server: "سرور",
+    col_status: "وضعیت",
+    col_ping: "پینگ",
+    col_conn: "اتصال (cur/max)",
+    col_traffic: "ترافیک (IN / OUT)",
+    col_err: "خطا",
+    col_rec: "پیشنهاد",
+    err_center_title: "مرکز خطاها و عیب‌یابی خودکار",
+    err_findings_title: "تحلیل هوشمند خطاها و پیشنهاد رفع",
+    err_matrix_title: "ماتریس خطای تمام نودها (show stat)",
+    err_proto_dump: "خروجی خام show errors",
+    err_logs_title: "خطوط خطا و هشدار در journalctl",
+    err_ref_title: "راهنمای کدهای قطع اتصال HAProxy",
+    tunnels_head: "اینباندها و سرورهای مقصد",
+    tunnels_sub: "تنظیم وزن، Failover، Proxy Protocol و محدودیت IP",
+    st_title: "تست سرعت واقعی روی مسیر تانل‌ها",
+    st_sub: "نیازمند نصب agent.sh روی سرور مقصد (پورت پیش‌فرض 9099)",
+    st_addr: "آدرس سرور مقصد (IP یا Host)",
+    st_size: "حجم بسته تست (MB)",
+    st_run: "شروع تست سرعت",
+    st_hist: "تاریخچه و مقایسه مسیرها",
+    backup_title: "بکاپ و بازیابی تنظیمات پنل (config.json)",
+    set_sec: "دسترسی و امنیت پنل",
+    set_port: "پورت پنل",
+    set_secret: "مسیر مخفی (Secret Path)",
+    set_newpass: "رمز عبور جدید (خالی = بدون تغییر)",
+    set_wl: "لیست سفید IP (با کاما یا خط جدید؛ خالی = همه مجاز)",
+    set_tg: "هشدار تلگرام و ایجنت تست سرعت",
+    set_tg_en: "فعال‌سازی اعلان قطع/وصل تانل در تلگرام",
+    set_agent_port: "پورت ایجنت تست سرعت",
+    set_agent_tok: "توکن ایجنت (X-Token)",
+    no_findings: "هیچ خطا یا هشداری شناسایی نشد — همه سرویس‌ها سالم هستند.",
+    no_inbounds: "هنوز اینباندی تعریف نشده است. روی «+ افزودن اینباند جدید» بزنید.",
+    best_route: "بهترین مسیر",
+    cancel: "انصراف",
+    save: "ذخیره",
+  },
+  en: {
+    app_title: "HAProxy Smart Manager",
+    login_sub: "Sign in to access your dashboard",
+    username: "Username",
+    password: "Password",
+    login_btn: "Sign In",
+    logout: "Logout",
+    nav_dashboard: "Dashboard",
+    nav_errors: "Errors & Diagnostics",
+    nav_tunnels: "Tunnels & Routes",
+    nav_speedtest: "Speed Test",
+    nav_logs: "Live Logs",
+    nav_raw: "Raw Config & Backup",
+    nav_settings: "Settings & Security",
+    btn_test_cfg: "Test Config",
+    btn_restart: "Restart",
+    btn_refresh: "Refresh",
+    btn_copy: "Copy",
+    btn_clear: "Clear",
+    btn_save_apply: "Validate & Save",
+    btn_save_settings: "Save Settings",
+    btn_dl_backup: "Download JSON Backup",
+    btn_restore_backup: "Upload & Restore Backup",
+    btn_test_tg: "Send Test Alert",
+    kpi_cpu: "Processor (CPU)",
+    kpi_ram: "Memory (RAM)",
+    kpi_sessions: "Active Sessions",
+    kpi_errors: "Captured Errors",
+    kpi_errors_hint: "Click to inspect full diagnostics & fixes",
+    chart_title: "Live Network Throughput",
+    chart_sub: "Real-time Receive (RX) & Transmit (TX) rate",
+    quick_actions: "Quick Actions",
+    qa_errors: "Open Errors & Diagnostics Center",
+    qa_add_inb: "+ Add New Inbound",
+    qa_speed: "Run Tunnel Speed Test",
+    qa_clear: "Clear Counters",
+    qa_reload: "Graceful HAProxy Reload",
+    dash_summary: "Tunnel & Backend Overview",
+    manage_all: "Manage All",
+    col_inbound: "Inbound",
+    col_server: "Server",
+    col_status: "Status",
+    col_ping: "Ping",
+    col_conn: "Sessions (cur/max)",
+    col_traffic: "Traffic (IN / OUT)",
+    col_err: "Errors",
+    col_rec: "Recommendation",
+    err_center_title: "Errors & Automated Diagnostics Center",
+    err_findings_title: "Diagnostic Findings & Fix Suggestions",
+    err_matrix_title: "Per-Node Error Matrix (show stat)",
+    err_proto_dump: "Raw show errors Output",
+    err_logs_title: "Error & Warning Lines (journalctl)",
+    err_ref_title: "HAProxy Termination State Flags Reference",
+    tunnels_head: "Inbounds & Backend Servers",
+    tunnels_sub: "Configure weights, failover, Proxy Protocol, and IP limits",
+    st_title: "Real-Time Tunnel Speed Test",
+    st_sub: "Requires agent.sh running on target node (default port 9099)",
+    st_addr: "Target Server Address (IP or Host)",
+    st_size: "Payload Size (MB)",
+    st_run: "Start Speed Test",
+    st_hist: "History & Route Comparison",
+    backup_title: "Panel Configuration Backup & Restore (config.json)",
+    set_sec: "Access & Security",
+    set_port: "Panel Port",
+    set_secret: "Secret URL Path",
+    set_newpass: "New Password (empty = unchanged)",
+    set_wl: "IP Whitelist (comma or newline separated; empty = allow all)",
+    set_tg: "Telegram Alerts & Speedtest Agent",
+    set_tg_en: "Enable Telegram UP/DOWN alerts",
+    set_agent_port: "Speedtest Agent Port",
+    set_agent_tok: "Agent Token (X-Token)",
+    no_findings: "No errors or warnings detected — all nodes look healthy.",
+    no_inbounds: "No inbounds configured yet. Click '+ Add New Inbound' to begin.",
+    best_route: "Best Route",
+    cancel: "Cancel",
+    save: "Save",
+  }
+};
+
+let LANG = localStorage.getItem("hp_lang") || "fa";
+let CUR_TAB = "dashboard";
+let LAST_STATS = null;
+let LAST_ERRORS = null;
+let rawLogText = "";
+let chartHistory = { rx: [], tx: [] };
+const MAX_POINTS = 40;
+let pollTimer = null;
+let stHistory = JSON.parse(localStorage.getItem("hp_st_hist") || "[]");
+
+function t(k) { return (I18N[LANG] && I18N[LANG][k]) || I18N.en[k] || k; }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+}
+function fmtBytes(b) {
+  b = Number(b || 0);
+  if (b < 1024) return b + " B";
+  const u = ["KB","MB","GB","TB"];
+  let i = -1;
+  do { b /= 1024; i++; } while (b >= 1024 && i < u.length - 1);
+  return b.toFixed(b >= 100 ? 0 : 1) + " " + u[i];
+}
+function fmtRate(bps) {
+  const bits = Number(bps || 0) * 8;
+  if (bits < 1000) return bits.toFixed(0) + " bps";
+  if (bits < 1e6) return (bits / 1000).toFixed(1) + " Kbps";
+  return (bits / 1e6).toFixed(2) + " Mbps";
+}
+function apiBase() { return ""; } // /api/... always works with or without secret_path
+
+async function api(url, opts = {}) {
+  const res = await fetch(apiBase() + url, { credentials: "same-origin", ...opts });
+  if (res.status === 401 && url !== "/api/login" && url !== "/api/auth_check") {
+    showLogin();
+    throw new Error("Unauthorized");
+  }
+  return res;
+}
+
+function toast(msg, kind = "ok") {
+  const el = document.createElement("div");
+  el.className = "toast " + kind;
+  el.innerHTML = `<span class="dot ${kind==='err'?'down':'up'}"></span><span>${esc(msg)}</span>`;
+  document.getElementById("toasts").appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === "fa" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (I18N[LANG][k]) el.textContent = I18N[LANG][k];
+  });
+  const btn = document.getElementById("langBtn");
+  const lbtn = document.getElementById("loginLangBtn");
+  if (btn) btn.textContent = LANG === "fa" ? "EN" : "FA";
+  if (lbtn) lbtn.textContent = LANG === "fa" ? "EN" : "FA";
+  updatePageTitle();
+  if (LAST_STATS) renderDashboard(LAST_STATS);
+  if (LAST_ERRORS) renderErrors(LAST_ERRORS);
+  renderStHistory();
+}
+
+function toggleLang() {
+  LANG = LANG === "fa" ? "en" : "fa";
+  localStorage.setItem("hp_lang", LANG);
+  applyLang();
+}
+
+function toggleSidebar() { document.getElementById("sidebar").classList.toggle("open"); }
+
+function updatePageTitle() {
+  const map = {
+    dashboard: "nav_dashboard", errors: "nav_errors", tunnels: "nav_tunnels",
+    speedtest: "nav_speedtest", logs: "nav_logs", raw: "nav_raw", settings: "nav_settings"
+  };
+  document.getElementById("pageTitle").textContent = t(map[CUR_TAB] || "nav_dashboard");
+}
+
+function switchTab(tab) {
+  CUR_TAB = tab;
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  document.querySelectorAll("main > section").forEach(s => s.classList.toggle("hidden", s.id !== "tab-" + tab));
+  document.getElementById("sidebar").classList.remove("open");
+  updatePageTitle();
+  if (tab === "errors") loadErrors();
+  if (tab === "logs") loadLogs();
+  if (tab === "raw") loadRawCfg();
+  if (tab === "speedtest") renderStHistory();
+  if (tab === "settings" && LAST_STATS) populateSettings(LAST_STATS.cfg);
+  if (tab === "dashboard") drawChart();
+}
+
+function showLogin() {
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  document.getElementById("appView").classList.add("hidden");
+  document.getElementById("loginView").classList.remove("hidden");
+}
+function showApp() {
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("appView").classList.remove("hidden");
+  refreshAll();
+  if (!pollTimer) pollTimer = setInterval(() => {
+    loadStats();
+    if (CUR_TAB === "errors") loadErrors();
+  }, 4000);
+}
+
+async function doLogin(e) {
+  e.preventDefault();
+  const errEl = document.getElementById("loginErr");
+  const btn = document.getElementById("loginBtn");
+  errEl.classList.add("hidden");
+  btn.disabled = true;
+  try {
+    const res = await api("/api/login", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        user: document.getElementById("loginUser").value,
+        pass: document.getElementById("loginPass").value
+      })
+    });
+    const data = await res.json();
+    if (res.ok && data.ok) {
+      document.getElementById("verText").textContent = "v" + (data.version || "2.1.0");
+      showApp();
+    } else {
+      errEl.textContent = data.error || "Login failed";
+      errEl.classList.remove("hidden");
+    }
+  } catch (err) {
+    errEl.textContent = err.message || "Network error";
+    errEl.classList.remove("hidden");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+async function doLogout() {
+  try { await api("/api/logout", { method: "POST" }); } catch (_) {}
+  showLogin();
+}
+
+function findLiveServer(live, inb, svName) {
+  const candidates = [`be_${inb.name}/${svName}`, `${inb.name}/${svName}`, `be_${inb.id}/${svName}`, `${inb.id}/${svName}`];
+  for (const k of candidates) if (live[k]) return live[k];
+  for (const k of Object.keys(live)) {
+    if (live[k].svname === svName) return live[k];
+  }
+  return null;
+}
+
+async function loadStats() {
+  try {
+    const res = await api("/api/stats");
+    const data = await res.json();
+    LAST_STATS = data;
+    chartHistory.rx.push(Number(data.sys.rx || 0));
+    chartHistory.tx.push(Number(data.sys.tx || 0));
+    if (chartHistory.rx.length > MAX_POINTS) chartHistory.rx.shift();
+    if (chartHistory.tx.length > MAX_POINTS) chartHistory.tx.shift();
+    renderDashboard(data);
+    renderInbounds(data);
+    updateStDatalist(data.cfg);
+  } catch (_) {}
+}
+
+function renderDashboard(data) {
+  const s = data.sys || {};
+  const es = data.errors_summary || {};
+  document.getElementById("verText").textContent = "v" + (s.version || "2.1.0");
+  document.getElementById("hpDot").className = "dot " + (s.haproxy_active ? "up" : "down");
+  document.getElementById("hpStatusText").textContent = s.haproxy_active ? "HAProxy Active" : "HAProxy Stopped";
+  document.getElementById("uptimeText").textContent = s.uptime || "--";
+
+  document.getElementById("kpiCores").textContent = (s.cores || 1) + " vCPU";
+  document.getElementById("kpiCpu").textContent = (s.cpu_pct ?? 0) + "%";
+  document.getElementById("kpiLoad").textContent = "load: " + (s.load || "--");
+  const bc = document.getElementById("barCpu");
+  bc.style.width = Math.min(100, s.cpu_pct || 0) + "%";
+  bc.parentElement.className = "bar " + (s.cpu_pct > 85 ? "err" : s.cpu_pct > 65 ? "warn" : "");
+
+  document.getElementById("kpiRamPct").textContent = (s.ram_pct ?? 0) + "%";
+  document.getElementById("kpiRamUsed").textContent = fmtBytes(s.ram_used);
+  document.getElementById("kpiRamTot").textContent = "/ " + fmtBytes(s.ram_total);
+  const br = document.getElementById("barRam");
+  br.style.width = Math.min(100, s.ram_pct || 0) + "%";
+  br.parentElement.className = "bar " + (s.ram_pct > 88 ? "err" : s.ram_pct > 72 ? "warn" : "ok");
+
+  let totalScur = 0;
+  for (const k of Object.keys(data.live || {})) {
+    if (data.live[k].svname === "FRONTEND") totalScur += Number(data.live[k].scur || 0);
+  }
+  document.getElementById("kpiScur").textContent = totalScur;
+  document.getElementById("kpiNetRate").textContent = `RX: ${fmtRate(s.rx)} · TX: ${fmtRate(s.tx)}`;
+  document.getElementById("kpiUpDown").textContent = `${es.up_servers || 0} UP` + (es.down_servers ? ` / ${es.down_servers} DOWN` : "");
+  document.getElementById("kpiUpDown").className = "badge " + (es.down_servers > 0 ? "down" : "up");
+
+  const totErr = Number(es.total_errors || 0);
+  const downN = Number(es.down_servers || 0);
+  document.getElementById("kpiErrors").textContent = totErr;
+  const navBadge = document.getElementById("navErrBadge");
+  const kpiErrBadge = document.getElementById("kpiErrBadge");
+  const barErrWrap = document.getElementById("barErrWrap");
+  const barErr = document.getElementById("barErr");
+  if (downN > 0 || es.econ > 10) {
+    navBadge.textContent = downN > 0 ? `${downN} DOWN` : totErr;
+    navBadge.className = "nav-badge";
+    kpiErrBadge.textContent = "CRITICAL";
+    kpiErrBadge.className = "badge down";
+    barErrWrap.className = "bar err";
+    barErr.style.width = "100%";
+  } else if (totErr > 0) {
+    navBadge.textContent = totErr;
+    navBadge.className = "nav-badge warn";
+    kpiErrBadge.textContent = "WARNING";
+    kpiErrBadge.className = "badge maint";
+    barErrWrap.className = "bar warn";
+    barErr.style.width = Math.min(100, 20 + totErr * 2) + "%";
+  } else {
+    navBadge.textContent = "0";
+    navBadge.className = "nav-badge ok";
+    kpiErrBadge.textContent = "HEALTHY";
+    kpiErrBadge.className = "badge up";
+    barErrWrap.className = "bar ok";
+    barErr.style.width = "0%";
+  }
+
+  // Dashboard summary table
+  const tb = document.getElementById("dashTableBody");
+  const rows = [];
+  for (const inb of (data.cfg.inbounds || [])) {
+    for (const sv of (inb.servers || [])) {
+      const st = findLiveServer(data.live || {}, inb, sv.name) || {};
+      const status = st.status || (sv.backup ? "BACKUP" : "—");
+      const cls = status.includes("DOWN") ? "down" : (status.includes("MAINT") || status.includes("DRAIN")) ? "maint" : status.includes("UP") ? "up" : "neutral";
+      const ping = data.pings ? data.pings[sv.addr] : null;
+      const errCnt = Number(st.econ||0)+Number(st.eresp||0)+Number(st.wretr||0)+Number(st.chkfail||0);
+      rows.push(`<tr>
+        <td><span class="mono">${esc(inb.name)}:${esc(inb.port)}</span></td>
+        <td><b>${esc(sv.label || sv.name)}</b> <span class="mono" style="color:var(--text-dim);font-size:11px">${esc(sv.addr)}</span>${sv.backup?' <span class="badge neutral">BACKUP</span>':''}</td>
+        <td><span class="badge ${cls}">${esc(status)}</span></td>
+        <td class="num">${ping != null ? ping + " ms" : "—"}</td>
+        <td class="num">${st.scur || 0} / ${st.smax || 0}</td>
+        <td class="num">${fmtBytes(st.bin)} / ${fmtBytes(st.bout)}</td>
+        <td class="num ${errCnt>0?'val-err':'val-dim'}">${errCnt}</td>
+      </tr>`);
+    }
+  }
+  tb.innerHTML = rows.length ? rows.join("") : `<tr><td colspan="7" class="empty">${esc(t("no_inbounds"))}</td></tr>`;
+  if (CUR_TAB === "dashboard") drawChart();
+}
+
+function drawChart() {
+  const canvas = document.getElementById("trafficCanvas");
+  if (!canvas) return;
+  const rect = canvas.parentElement.getBoundingClientRect();
+  if (rect.width < 10 || rect.height < 10) return;
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const w = rect.width, h = rect.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const rx = chartHistory.rx, tx = chartHistory.tx;
+  const maxVal = Math.max(1024, ...rx, ...tx) * 1.18;
+  const padL = 62, padR = 10, padT = 12, padB = 20;
+  const pw = w - padL - padR, ph = h - padT - padB;
+
+  ctx.strokeStyle = "rgba(255,255,255,0.06)";
+  ctx.lineWidth = 1;
+  ctx.fillStyle = "#64748b";
+  ctx.font = "10.5px ui-monospace, monospace";
+  ctx.textAlign = "right";
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (ph * i) / 4;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
+    const val = maxVal * (1 - i / 4);
+    ctx.fillText(fmtRate(val), padL - 6, y + 3.5);
+  }
+
+  function plot(arr, stroke, fillTop) {
+    if (arr.length < 2) return;
+    ctx.beginPath();
+    arr.forEach((v, i) => {
+      const x = padL + (pw * i) / (MAX_POINTS - 1);
+      const y = padT + ph - (v / maxVal) * ph;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.strokeStyle = stroke; ctx.lineWidth = 2; ctx.stroke();
+    ctx.lineTo(padL + (pw * (arr.length - 1)) / (MAX_POINTS - 1), padT + ph);
+    ctx.lineTo(padL, padT + ph);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, padT, 0, padT + ph);
+    grad.addColorStop(0, fillTop);
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad; ctx.fill();
+  }
+  plot(rx, "#3b82f6", "rgba(59,130,246,0.22)");
+  plot(tx, "#10b981", "rgba(16,185,129,0.20)");
+}
+window.addEventListener("resize", () => { if (CUR_TAB === "dashboard") drawChart(); });
+
+// Errors & Diagnostics
+async function loadErrors() {
+  try {
+    const res = await api("/api/errors");
+    const data = await res.json();
+    LAST_ERRORS = data;
+    renderErrors(data);
+  } catch (e) {
+    toast("Error loading diagnostics: " + e.message, "err");
+  }
+}
+
+function renderErrors(data) {
+  const s = data.summary || {};
+  document.getElementById("errUpdatedAt").textContent = (LANG==="fa"?"آخرین بررسی: ":"Last check: ") + new Date(data.timestamp || Date.now()).toLocaleTimeString();
+  const setK = (vid, mid, val, badTh = 1, warnTh = 1) => {
+    document.getElementById(vid).textContent = val;
+    const el = document.getElementById(mid);
+    el.className = "mini-kpi " + (val >= badTh ? "bad" : val >= warnTh ? "warn" : "ok");
+  };
+  setK("evEcon", "mkEcon", s.econ || 0, 5, 1);
+  setK("evEresp", "mkEresp", s.eresp || 0, 5, 1);
+  setK("evEreq", "mkEreq", s.ereq || 0, 10, 1);
+  setK("evWretr", "mkWretr", (s.wretr || 0) + (s.wredis || 0), 10, 1);
+  setK("evChk", "mkChk", s.chkfail || 0, 5, 1);
+  document.getElementById("evAbrt").textContent = `${s.cli_abrt || 0} / ${s.srv_abrt || 0}`;
+  document.getElementById("mkAbrt").className = "mini-kpi " + ((s.srv_abrt || 0) > 10 ? "warn" : "ok");
+
+  const sb = document.getElementById("errSockBadge");
+  sb.textContent = "Admin Socket: " + (s.socket_ok ? "OK" : "MISSING");
+  sb.className = "badge " + (s.socket_ok ? "up" : "down");
+
+  const cb = document.getElementById("errCfgBadge");
+  cb.textContent = "Config Check: " + (s.cfg_ok ? "VALID" : "INVALID");
+  cb.className = "badge " + (s.cfg_ok ? "up" : "down");
+
+  const pb = document.getElementById("errProtoBadge");
+  pb.textContent = "show errors: " + (s.protocol_events || 0);
+  pb.className = "badge " + ((s.protocol_events || 0) > 0 ? "maint" : "neutral");
+
+  const db = document.getElementById("errDownBadge");
+  db.textContent = "DOWN: " + (s.down_servers || 0);
+  db.className = "badge " + ((s.down_servers || 0) > 0 ? "down" : "up");
+
+  // Findings
+  const list = data.findings || [];
+  document.getElementById("findingsCount").textContent = list.length;
+  const fBox = document.getElementById("findingsList");
+  if (!list.length) {
+    fBox.innerHTML = `<div class="empty" style="color:#6ee7b7">${esc(t("no_findings"))}</div>`;
+  } else {
+    fBox.innerHTML = list.map(f => {
+      const title = LANG === "fa" ? f.title_fa : f.title_en;
+      const desc = LANG === "fa" ? f.desc_fa : f.desc_en;
+      const fix = LANG === "fa" ? f.fix_fa : f.fix_en;
+      const bCls = f.severity === "critical" ? "down" : f.severity === "warning" ? "maint" : "blue";
+      return `<div class="finding ${esc(f.severity)}">
+        <div class="finding-head">
+          <div class="finding-title">${esc(title)}</div>
+          <div class="toolbar">
+            <span class="badge neutral mono">${esc(f.target)}</span>
+            <span class="badge ${bCls}">${esc(f.code)} · ${esc(f.severity.toUpperCase())}</span>
+          </div>
+        </div>
+        <div class="finding-desc">${esc(desc)}</div>
+        <div class="finding-fix"><b>${LANG==="fa"?"پیشنهاد رفع: ":"Suggested fix: "}</b>${esc(fix)}</div>
+      </div>`;
+    }).join("");
+  }
+
+  // Matrix
+  const mb = document.getElementById("errMatrixBody");
+  const numCell = v => `<td class="num ${v>0?'val-err':'val-dim'}">${v||0}</td>`;
+  mb.innerHTML = (data.rows || []).map(r => {
+    const cls = r.status.includes("DOWN") ? "down" : r.status.includes("MAINT") ? "maint" : r.status.includes("UP") ? "up" : "neutral";
+    return `<tr>
+      <td class="mono">${esc(r.pxname)}</td>
+      <td class="mono">${esc(r.svname)}</td>
+      <td><span class="badge ${cls}">${esc(r.status || r.role)}</span></td>
+      ${numCell(r.econ)}${numCell(r.eresp)}${numCell(r.ereq)}
+      ${numCell(r.wretr)}${numCell(r.wredis)}${numCell(r.chkfail)}${numCell(r.chkdown)}
+      <td class="num ${r.cli_abrt>0?'val-warn':'val-dim'}">${r.cli_abrt||0}</td>
+      <td class="num ${r.srv_abrt>0?'val-err':'val-dim'}">${r.srv_abrt||0}</td>
+      <td class="num mono" style="color:var(--text-muted)">${esc(r.last_chk || "—")}</td>
+    </tr>`;
+  }).join("") || `<tr><td colspan="13" class="empty">—</td></tr>`;
+
+  document.getElementById("showErrorsPre").textContent = data.show_errors || "No protocol errors captured.";
+  renderErrorLogs();
+
+  // Reference cards
+  const ref = data.term_reference || {};
+  document.getElementById("termRefGrid").innerHTML = Object.keys(ref).map(code => {
+    const info = ref[code];
+    const cnt = (data.term_counts || {})[code] || 0;
+    return `<div class="ref-item">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span class="ref-code">${esc(code)}</span>
+        ${cnt > 0 ? `<span class="badge ${info.severity==='critical'?'down':'maint'}">${cnt}</span>` : ''}
+      </div>
+      <div class="ref-desc"><b>${esc(LANG==='fa'?info.title_fa:info.title_en)}</b><br>${esc(LANG==='fa'?info.fix_fa:info.fix_en)}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderErrorLogs() {
+  if (!LAST_ERRORS) return;
+  const q = (document.getElementById("errLogSearch").value || "").toLowerCase();
+  const lines = (LAST_ERRORS.error_logs || []).filter(it => !q || it.line.toLowerCase().includes(q));
+  const box = document.getElementById("errLogsBox");
+  box.innerHTML = lines.length
+    ? lines.map(it => `<div class="log-line ${it.severity==='critical'?'crit':'warn'}">${esc(it.line)}</div>`).join("")
+    : `<div class="log-line dim">${LANG==='fa'?'هیچ خطای جدیدی در لاگ اخیر یافت نشد.':'No error/warning lines found in recent journalctl output.'}</div>`;
+}
+
+// Tunnels / Inbounds
+function renderInbounds(data) {
+  const wrap = document.getElementById("inboundsList");
+  const inbs = data.cfg.inbounds || [];
+  if (!inbs.length) {
+    wrap.innerHTML = `<div class="card empty">${esc(t("no_inbounds"))}</div>`;
+    return;
+  }
+  wrap.innerHTML = inbs.map(inb => {
+    const fe = data.live[`ft_${inb.name}/FRONTEND`] || data.live[`${inb.name}/FRONTEND`] || {};
+    const beName = (data.live[`be_${inb.name}/BACKEND`] ? `be_${inb.name}` : (data.live[`${inb.name}/BACKEND`] ? inb.name : `be_${inb.name}`));
+    const svRows = (inb.servers || []).map(sv => {
+      const st = findLiveServer(data.live || {}, inb, sv.name) || {};
+      const realBe = st.pxname || beName;
+      const status = st.status || (sv.backup ? "BACKUP" : "—");
+      const cls = status.includes("DOWN") ? "down" : (status.includes("MAINT") || status.includes("DRAIN")) ? "maint" : status.includes("UP") ? "up" : "neutral";
+      const ping = data.pings ? data.pings[sv.addr] : null;
+      const isMaint = status.includes("MAINT");
+      return `<tr>
+        <td><b>${esc(sv.label || sv.name)}</b><div class="mono" style="font-size:11px;color:var(--text-dim)">${esc(sv.name)}</div></td>
+        <td class="mono">${esc(sv.addr)}</td>
+        <td><span class="badge ${cls}">${esc(status)}</span>${sv.backup?' <span class="badge neutral">BACKUP</span>':''}${sv.send_proxy?' <span class="badge violet">PROXY</span>':''}</td>
+        <td class="num">${ping != null ? ping + " ms" : "—"}</td>
+        <td class="num">${sv.weight ?? 100}</td>
+        <td class="num">${st.scur || 0} / ${sv.maxconn || 0}</td>
+        <td class="num">${esc(sv.inter || '3s')} (${sv.fall||3}/${sv.rise||2})</td>
+        <td class="num">
+          <div class="toolbar" style="justify-content:center">
+            <button class="btn btn-sm ${isMaint?'btn-emerald':'btn-amber'}" onclick="doAction('${isMaint?'enable':'disable'}','${esc(realBe)}','${esc(sv.name)}')">${isMaint?'Enable':'Disable'}</button>
+            ${sv.backup ? `<button class="btn btn-sm" onclick="promotePrimary('${esc(inb.id)}','${esc(sv.name)}')">Primary</button>` : ''}
+            <button class="btn btn-sm" onclick="openServerModal('${esc(inb.id)}','${esc(sv.name)}')">Edit</button>
+            <button class="btn btn-sm btn-danger" onclick="delServer('${esc(inb.id)}','${esc(sv.name)}')">×</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join("");
+
+    return `<div class="inbound-card">
+      <div class="inbound-head">
+        <div class="inbound-meta">
+          <span style="font-size:15px;font-weight:700">${esc(inb.name)}</span>
+          <span class="badge blue mono">:${esc(inb.port)}</span>
+          <span class="badge neutral mono">${esc(inb.balance || 'roundrobin')}</span>
+          <span class="badge neutral mono">maxconn ${esc(inb.maxconn || 5000)}</span>
+          ${inb.ip_limit > 0 ? `<span class="badge violet mono">IP limit ${esc(inb.ip_limit)}</span>` : ''}
+          <span class="badge up mono">scur ${fe.scur || 0}</span>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-sm btn-primary" onclick="openServerModal('${esc(inb.id)}')">+ Server</button>
+          <button class="btn btn-sm" onclick="openInboundModal('${esc(inb.id)}')">Edit</button>
+          <button class="btn btn-sm btn-danger" onclick="delInbound('${esc(inb.id)}')">Delete</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="col_server">${esc(t("col_server"))}</th>
+              <th>Address</th>
+              <th data-i18n="col_status">${esc(t("col_status"))}</th>
+              <th class="num">Ping</th>
+              <th class="num">Weight</th>
+              <th class="num">cur / max</th>
+              <th class="num">Health</th>
+              <th class="num">Actions</th>
+            </tr>
+          </thead>
+          <tbody>${svRows || `<tr><td colspan="8" class="empty">No servers yet.</td></tr>`}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function openModal(html) {
+  document.getElementById("modalBox").innerHTML = html;
+  document.getElementById("modalRoot").classList.remove("hidden");
+}
+function closeModal() { document.getElementById("modalRoot").classList.add("hidden"); }
+
+function openInboundModal(id = null) {
+  const inb = id && LAST_STATS ? (LAST_STATS.cfg.inbounds || []).find(x => x.id === id) : null;
+  openModal(`
+    <div class="modal-head"><h3>${inb ? 'Edit Inbound' : 'Add Inbound'}</h3><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button></div>
+    <form onsubmit="submitInbound(event, '${esc(id || '')}')">
+      <div class="form-row">
+        <div class="field"><label>Name</label><input id="mInbName" class="input mono" required value="${esc(inb?.name || '')}" placeholder="tcp_443"></div>
+        <div class="field"><label>Listen Port</label><input id="mInbPort" type="number" class="input mono" min="1" max="65535" required value="${esc(inb?.port || '')}" placeholder="443"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Maxconn</label><input id="mInbMax" type="number" class="input mono" value="${esc(inb?.maxconn || 5000)}"></div>
+        <div class="field"><label>Balance</label>
+          <select id="mInbBal" class="input mono">
+            <option value="roundrobin" ${(inb?.balance||'roundrobin')==='roundrobin'?'selected':''}>roundrobin</option>
+            <option value="leastconn" ${inb?.balance==='leastconn'?'selected':''}>leastconn</option>
+            <option value="source" ${inb?.balance==='source'?'selected':''}>source</option>
+          </select>
+        </div>
+      </div>
+      <div class="field"><label>Per-IP Connection Limit (0 = disabled)</label><input id="mInbIpLim" type="number" class="input mono" min="0" value="${esc(inb?.ip_limit || 0)}"></div>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal()">${esc(t("cancel"))}</button>
+        <button type="submit" class="btn btn-primary">${esc(t("save"))}</button>
+      </div>
+    </form>`);
+}
+
+async function submitInbound(e, id) {
+  e.preventDefault();
+  const body = {
+    action: id ? "edit_inbound" : "add_inbound",
+    id: id || undefined,
+    name: document.getElementById("mInbName").value,
+    port: Number(document.getElementById("mInbPort").value),
+    maxconn: Number(document.getElementById("mInbMax").value),
+    balance: document.getElementById("mInbBal").value,
+    ip_limit: Number(document.getElementById("mInbIpLim").value),
+  };
+  await manageCall(body);
+  closeModal();
+}
+
+function openServerModal(inbId, oldName = null) {
+  const inb = LAST_STATS ? (LAST_STATS.cfg.inbounds || []).find(x => x.id === inbId) : null;
+  const sv = oldName && inb ? (inb.servers || []).find(s => s.name === oldName) : null;
+  openModal(`
+    <div class="modal-head"><h3>${sv ? 'Edit Server' : 'Add Server'}</h3><button class="btn btn-sm btn-ghost" onclick="closeModal()">✕</button></div>
+    <form onsubmit="submitServer(event, '${esc(inbId)}', '${esc(oldName || '')}')">
+      <div class="form-row">
+        <div class="field"><label>ID / Name</label><input id="mSvName" class="input mono" required value="${esc(sv?.name || '')}" placeholder="de_1"></div>
+        <div class="field"><label>Label</label><input id="mSvLabel" class="input" value="${esc(sv?.label || '')}" placeholder="Germany Primary"></div>
+      </div>
+      <div class="field"><label>Address (host:port)</label><input id="mSvAddr" class="input mono" required value="${esc(sv?.addr || '')}" placeholder="127.0.0.1:2097"></div>
+      <div class="form-row">
+        <div class="field"><label>Maxconn</label><input id="mSvMax" type="number" class="input mono" value="${esc(sv?.maxconn || 2000)}"></div>
+        <div class="field"><label>Weight (1-256)</label><input id="mSvWt" type="number" class="input mono" min="1" max="256" value="${esc(sv?.weight || 100)}"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Check Inter (e.g. 3s)</label><input id="mSvInter" class="input mono" value="${esc(sv?.inter || '3s')}"></div>
+        <div class="field"><label>Fall / Rise</label>
+          <div style="display:flex;gap:8px">
+            <input id="mSvFall" type="number" class="input mono" value="${esc(sv?.fall || 3)}" title="fall">
+            <input id="mSvRise" type="number" class="input mono" value="${esc(sv?.rise || 2)}" title="rise">
+          </div>
+        </div>
+      </div>
+      <label class="switch-row"><input id="mSvBkp" type="checkbox" ${sv?.backup?'checked':''}><span>Backup / Failover node</span></label>
+      <label class="switch-row"><input id="mSvProxy" type="checkbox" ${sv?.send_proxy?'checked':''}><span>Enable send-proxy (Proxy Protocol)</span></label>
+      <div class="modal-foot">
+        <button type="button" class="btn" onclick="closeModal()">${esc(t("cancel"))}</button>
+        <button type="submit" class="btn btn-primary">${esc(t("save"))}</button>
+      </div>
+    </form>`);
+}
+
+async function submitServer(e, inbId, oldName) {
+  e.preventDefault();
+  const body = {
+    action: oldName ? "edit_server" : "add_server",
+    inbound_id: inbId,
+    old_name: oldName || undefined,
+    name: document.getElementById("mSvName").value,
+    label: document.getElementById("mSvLabel").value,
+    addr: document.getElementById("mSvAddr").value,
+    maxconn: Number(document.getElementById("mSvMax").value),
+    weight: Number(document.getElementById("mSvWt").value),
+    inter: document.getElementById("mSvInter").value,
+    fall: Number(document.getElementById("mSvFall").value),
+    rise: Number(document.getElementById("mSvRise").value),
+    backup: document.getElementById("mSvBkp").checked,
+    send_proxy: document.getElementById("mSvProxy").checked,
+  };
+  await manageCall(body);
+  closeModal();
+}
+
+async function delInbound(id) {
+  if (!confirm("Delete this inbound and reload HAProxy?")) return;
+  await manageCall({ action: "del_inbound", id });
+}
+async function delServer(inbId, name) {
+  if (!confirm(`Delete server ${name}?`)) return;
+  await manageCall({ action: "del_server", inbound_id: inbId, name });
+}
+async function promotePrimary(inbId, name) {
+  await manageCall({ action: "promote_primary", inbound_id: inbId, name });
+}
+
+async function manageCall(body) {
+  try {
+    const res = await api("/api/manage", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body)
+    });
+    const d = await res.json();
+    if (res.ok && d.ok) {
+      toast(d.message || "Saved successfully");
+      loadStats();
+    } else {
+      toast(d.error || d.message || "Operation failed", "err");
+    }
+  } catch (e) { toast(e.message, "err"); }
+}
+
+async function doAction(act, be = null, sv = null, cb = null) {
+  let url = `/api/action?act=${encodeURIComponent(act)}`;
+  if (be) url += `&be=${encodeURIComponent(be)}`;
+  if (sv) url += `&sv=${encodeURIComponent(sv)}`;
+  try {
+    const res = await api(url, { method: "POST" });
+    const d = await res.json();
+    toast(d.message || d.error || "Done", res.ok && d.ok ? "ok" : "err");
+    loadStats();
+    if (cb) cb();
+  } catch (e) { toast(e.message, "err"); }
+}
+
+// Speedtest
+function updateStDatalist(cfg) {
+  const dl = document.getElementById("stAddrList");
+  const seen = new Set();
+  for (const inb of (cfg?.inbounds || [])) {
+    for (const sv of (inb.servers || [])) {
+      const h = String(sv.addr || "").split(":")[0];
+      if (h && h !== "127.0.0.1") seen.add(h);
+    }
+  }
+  dl.innerHTML = [...seen].map(h => `<option value="${esc(h)}"></option>`).join("");
+}
+
+async function runSpeedtest() {
+  const addr = document.getElementById("stAddr").value.trim();
+  const mb = Number(document.getElementById("stMb").value);
+  if (!addr) return toast("Enter server address first", "err");
+  const btn = document.getElementById("stRunBtn");
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spin"></span> Testing...`;
+  try {
+    const res = await api("/api/speedtest", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ addr, mb })
+    });
+    const d = await res.json();
+    if (res.ok && d.ok) {
+      document.getElementById("stDl").textContent = d.download_mbps;
+      document.getElementById("stUl").textContent = d.upload_mbps;
+      document.getElementById("stPing").textContent = d.ping_ms;
+      document.getElementById("stJitter").textContent = d.jitter_ms;
+      stHistory.unshift(d);
+      stHistory = stHistory.slice(0, 15);
+      localStorage.setItem("hp_st_hist", JSON.stringify(stHistory));
+      renderStHistory();
+      toast(`Test complete: ↓${d.download_mbps} / ↑${d.upload_mbps} Mbps`);
+    } else {
+      toast(d.error || "Speedtest failed", "err");
+    }
+  } catch (e) { toast(e.message, "err"); }
+  finally {
+    btn.disabled = false;
+    btn.textContent = t("st_run");
+  }
+}
+
+function clearStHistory() {
+  stHistory = [];
+  localStorage.removeItem("hp_st_hist");
+  renderStHistory();
+}
+
+function renderStHistory() {
+  const tb = document.getElementById("stHistBody");
+  if (!stHistory.length) {
+    tb.innerHTML = `<tr><td colspan="7" class="empty">—</td></tr>`;
+    return;
+  }
+  const maxScore = Math.max(...stHistory.map(x => Number(x.score || 0)));
+  tb.innerHTML = stHistory.map(r => `<tr>
+    <td class="mono">${esc(r.host || r.addr)}</td>
+    <td class="num" style="color:#60a5fa">${r.download_mbps} Mbps</td>
+    <td class="num" style="color:#34d399">${r.upload_mbps} Mbps</td>
+    <td class="num">${r.ping_ms} ms</td>
+    <td class="num">${r.jitter_ms} ms</td>
+    <td class="num">${r.score}</td>
+    <td>${Number(r.score) === maxScore ? `<span class="badge up">★ ${esc(t("best_route"))}</span>` : '<span class="badge neutral">—</span>'}</td>
+  </tr>`).join("");
+}
+
+// Logs
+async function loadLogs() {
+  const n = document.getElementById("logLines").value || 200;
+  try {
+    const res = await api(`/api/logs?lines=${encodeURIComponent(n)}`);
+    const d = await res.json();
+    rawLogText = d.logs || "";
+    renderLogs();
+  } catch (e) { toast(e.message, "err"); }
+}
+
+function renderLogs() {
+  const q = (document.getElementById("logSearch").value || "").toLowerCase();
+  const lvl = document.getElementById("logLevel").value;
+  const lines = rawLogText.split("\n").filter(ln => {
+    if (!ln.trim()) return false;
+    if (q && !ln.toLowerCase().includes(q)) return false;
+    if (lvl === "ERR") return /(DOWN|ALERT|CRIT|ERR|refused|failed|Cannot bind)/i.test(ln);
+    if (lvl === "WARN") return /(WARN|timeout|retries)/i.test(ln);
+    if (lvl === "UP") return /(\bUP\b|ready|started|reloaded)/i.test(ln);
+    return true;
+  });
+  document.getElementById("logsBox").innerHTML = lines.map(ln => {
+    const cls = /(DOWN|ALERT|CRIT|ERR|refused|Cannot bind)/i.test(ln) ? "crit"
+      : /(WARN|timeout)/i.test(ln) ? "warn"
+      : /(\bUP\b|started|reloaded)/i.test(ln) ? "ok" : "dim";
+    return `<div class="log-line ${cls}">${esc(ln)}</div>`;
+  }).join("") || `<div class="log-line dim">—</div>`;
+}
+
+// Raw cfg & backup
+async function loadRawCfg() {
+  try {
+    const res = await api("/api/raw_cfg");
+    const d = await res.json();
+    document.getElementById("rawCfgArea").value = d.content || "";
+    const st = document.getElementById("rawCfgStatus");
+    st.textContent = (d.valid ? "VALID — " : "INVALID — ") + (d.message || "");
+    st.style.color = d.valid ? "#6ee7b7" : "#fca5a5";
+  } catch (e) { toast(e.message, "err"); }
+}
+
+async function saveRawCfg() {
+  const content = document.getElementById("rawCfgArea").value;
+  try {
+    const res = await api("/api/raw_cfg", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ content })
+    });
+    const d = await res.json();
+    toast(d.message || d.error || "Saved", res.ok && d.ok ? "ok" : "err");
+    loadRawCfg();
+  } catch (e) { toast(e.message, "err"); }
+}
+
+async function restoreBackup(e) {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const text = await file.text();
+  await manageCall({ action: "restore_backup", data: text });
+  e.target.value = "";
+}
+
+// Settings
+function populateSettings(cfg) {
+  if (!cfg) return;
+  document.getElementById("setPort").value = cfg.panel_port || 8090;
+  document.getElementById("setSecret").value = cfg.secret_path || "";
+  document.getElementById("setUser").value = cfg.auth?.user || "admin";
+  document.getElementById("setPass").value = "";
+  const wl = Array.isArray(cfg.ip_whitelist) ? cfg.ip_whitelist.join("\n") : (cfg.ip_whitelist || "");
+  document.getElementById("setWhitelist").value = wl;
+  document.getElementById("setTgEnabled").checked = Boolean(cfg.telegram_alert?.enabled);
+  document.getElementById("setTgToken").value = cfg.telegram_alert?.bot_token || "";
+  document.getElementById("setTgChat").value = cfg.telegram_alert?.chat_id || "";
+  document.getElementById("setAgentPort").value = cfg.agent_port || 9099;
+  document.getElementById("setAgentToken").value = cfg.agent_token || "";
+}
+
+async function saveSettings(e) {
+  e.preventDefault();
+  const body = {
+    action: "save_settings",
+    panel_port: Number(document.getElementById("setPort").value),
+    secret_path: document.getElementById("setSecret").value.trim(),
+    ip_whitelist: document.getElementById("setWhitelist").value,
+    auth: {
+      user: document.getElementById("setUser").value.trim(),
+      pass: document.getElementById("setPass").value
+    },
+    telegram_alert: {
+      enabled: document.getElementById("setTgEnabled").checked,
+      bot_token: document.getElementById("setTgToken").value.trim(),
+      chat_id: document.getElementById("setTgChat").value.trim()
+    },
+    agent_port: Number(document.getElementById("setAgentPort").value || 9099),
+    agent_token: document.getElementById("setAgentToken").value.trim()
+  };
+  await manageCall(body);
+}
+
+function copyText(txt) {
+  navigator.clipboard.writeText(txt || "").then(() => toast("Copied")).catch(() => toast("Copy failed", "err"));
+}
+
+function refreshAll() {
+  loadStats();
+  if (CUR_TAB === "errors") loadErrors();
+  if (CUR_TAB === "logs") loadLogs();
+  if (CUR_TAB === "raw") loadRawCfg();
+}
+
+(async function init() {
+  applyLang();
+  try {
+    const res = await api("/api/auth_check");
+    const d = await res.json();
+    if (d.version) document.getElementById("verText").textContent = "v" + d.version;
+    if (d.authed) showApp(); else showLogin();
+  } catch (_) {
+    showLogin();
+  }
+})();
+</script>
+</body>
+</html>

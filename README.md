@@ -1,17 +1,123 @@
-# HAProxy Smart Manager v2.0
+<div dir="rtl" align="center">
 
-Bilingual (FA/EN) web dashboard for HAProxy management, failover monitoring, and real tunnel speedtesting.
+# مدیریت هوشمند HAProxy (`haproxy-panel`)
 
-## Install (Main Server)
-    bash <(curl -Ls https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/install.sh)
+**داشبورد وب دوزبانه (فارسی/انگلیسی) و ابزار CLI برای مدیریت HAProxy، مسیرهای Failover و تست سرعت واقعی تانل‌ها.**
 
-## Speedtest Agent (Target Servers)
-    bash <(curl -Ls https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/agent.sh)
+[English](README.md) · [نسخه فارسی](README_FA.md)
 
-## Update & Uninstall
-    bash <(curl -Ls https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/update.sh)
-    bash <(curl -Ls https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/uninstall.sh)
+</div>
 
-## Links
-- GitHub: https://github.com/hmidnpr/haproxy-panel
-- Telegram: https://t.me/OxygenNetvpnbot
+<div dir="rtl">
+
+---
+
+## معرفی
+
+پروژه **HAProxy Smart Manager** راه‌اندازی، مانیتورینگ و تنظیم سرویس‌های **HAProxy** را از طریق یک داشبورد وب مدرن (تم تیره) و منوی تعاملی ترمینال (`haproxy-panel`) ساده می‌کند. در نسخه **v2.0**، یک ایجنت سبک پایتونی برای تست سرعت واقعی (دانلود، آپلود، پینگ و جیتر) روی مسیر تانل‌ها اضافه شده است تا بهترین مسیر به‌صورت خودکار پیشنهاد شود.
+
+---
+
+## امکانات اصلی
+
+- **داشبورد وب دوزبانه (فارسی / انگلیسی):** پشتیبانی کامل از چیدمان راست‌به‌چپ و نمودارهای زنده ترافیک.
+- **توزیع بار و Failover:** مدیریت مسیرها با پشتیبانی از **Failover**، تنظیم **Weight** و **Proxy Protocol**.
+- **تست سرعت واقعی تانل‌ها (v2.0):** اجرای ایجنت پایتونی روی سرور مقصد (پورت پیش‌فرض `9099`) برای سنجش دقیق **دانلود، آپلود، پینگ و جیتر** و دریافت پیشنهاد خودکار مسیر برتر.
+- **امنیت و کنترل دسترسی:**
+  - صفحه ورود با تم تیره و محافظت در برابر **Brute-Force**
+  - **IP Whitelist** و **مسیر مخفی (Secret URL Path)**
+  - محدودیت تعداد اتصال/IP ورودی برای مقابله با سوءاستفاده (**Anti-Abuse**)
+- **هشدار تلگرام:** ارسال فوری اعلان هنگام قطع شدن یا از دسترس خارج شدن سرویس‌ها.
+- **منوی تعاملی ترمینال (`haproxy-panel`):** بررسی وضعیت سرویس‌ها، بازنشانی نام کاربری و رمز عبور، تغییر پورت پنل، ری‌استارت سرویس، آپدیت و حذف کامل.
+
+---
+
+## پیش‌نیازها
+
+- سرور لینوکس مجهز به `systemd` با دسترسی `root` یا `sudo`
+- نصب بودن ابزار `curl`
+- باز بودن پورت پنل (پیش‌فرض: **`8090`**، قابل تغییر) و پورت **`9099`** روی سرورهای مقصد برای ایجنت تست سرعت
+
+---
+
+## نصب سریع
+
+### ۱. نصب روی سرور اصلی (داشبورد + مدیریت HAProxy)
+
+</div>
+
+```bash
+bash <(curl -fsSL [https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/install.sh](https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/install.sh))
+```
+
+<div dir="rtl">
+
+پس از پایان نصب، آدرس دقیق ورود و اطلاعات حساب کاربری در ترمینال نمایش داده می‌شود (ساختار کلی: `http://<SERVER_IP>:8090/<SECRET_PATH>`). پورت و مسیر مخفی را می‌توانید بعداً از تنظیمات پنل یا منوی ترمینال تغییر دهید.
+
+### ۲. نصب ایجنت تست سرعت روی سرور مقصد
+
+برای فعال‌سازی تست سرعت واقعی (پورت **`9099`**) روی سرورهای مقصد، این دستور را اجرا کنید:
+
+</div>
+
+```bash
+bash <(curl -fsSL [https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/agent.sh](https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/agent.sh))
+```
+
+<div dir="rtl">
+
+---
+
+## منوی مدیریتی ترمینال (CLI)
+
+در هر زمان با اجرای دستور زیر به منوی مدیریت دسترسی خواهید داشت:
+
+</div>
+
+```bash
+haproxy-panel
+```
+
+<div dir="rtl">
+
+امکانات منو شامل بررسی وضعیت سرویس‌ها، ریست اطلاعات ورود، تغییر پورت پنل، ری‌استارت سرویس‌ها، به‌روزرسانی و حذف کامل است.
+
+---
+
+## به‌روزرسانی و حذف
+
+**به‌روزرسانی:**
+
+</div>
+
+```bash
+bash <(curl -fsSL [https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/update.sh](https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/update.sh))
+```
+
+<div dir="rtl">
+
+**حذف کامل:**
+
+</div>
+
+```bash
+bash <(curl -fsSL [https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/uninstall.sh](https://raw.githubusercontent.com/hmidnpr/haproxy-panel/main/uninstall.sh))
+```
+
+<div dir="rtl">
+
+---
+
+## نکات امنیتی
+
+- دسترسی به پورت‌های **`8090`** (یا پورت سفارشی) و **`9099`** را از طریق فایروال محدود کنید یا از **IP Whitelist** داخلی پنل استفاده کنید.
+- پس از نصب، حتماً یک **مسیر مخفی (Secret Path)** مناسب و رمز عبور قوی تنظیم کنید.
+- در صورت دسترسی از اینترنت عمومی، توصیه می‌شود داشبورد را پشت **HTTPS** قرار دهید.
+
+---
+
+## مشارکت
+
+برای گزارش خطا یا پیشنهاد قابلیت جدید می‌توانید Issue باز کنید یا Pull Request ارسال کنید.
+
+</div>
